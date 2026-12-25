@@ -335,7 +335,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             try
             {
-                string packageFilePath = await PackageParser.DownloadFileAsync(installerUrl, allowHttp);
+                string packageFilePath = await PackageParser.DownloadFileAsync(installerUrl, allowHttp, PackageParser.MaxInstallerDownloadSizeInBytes);
                 TelemetryManager.Log.WriteEvent(new DownloadInstallerEvent { IsSuccessful = true });
                 DownloadedInstallers.Add(installerUrl, packageFilePath);
                 return packageFilePath;

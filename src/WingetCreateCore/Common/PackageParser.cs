@@ -35,6 +35,11 @@ namespace Microsoft.WingetCreateCore
     public static class PackageParser
     {
         /// <summary>
+        /// The largest installer, in bytes, that the CLI will download from a URL.
+        /// </summary>
+        public const long MaxInstallerDownloadSizeInBytes = 4L * 1024 * 1024 * 1024;
+
+        /// <summary>
         /// The default path where downloaded installers are stored.
         /// </summary>
         public static readonly string DefaultInstallerDownloadPath = Path.Combine(Path.GetTempPath(), Constants.ProgramName);
@@ -172,7 +177,8 @@ namespace Microsoft.WingetCreateCore
 
             long? downloadSize = response.Content.Headers.ContentLength;
 
-            if (downloadSize > maxDownloadSize)
+            // Fail fast when the server declares a size over the limit. Responses without Content-Length are checked while streaming.
+            if (maxDownloadSize.HasValue && downloadSize > maxDownloadSize.Value)
             {
                 throw new DownloadSizeExceededException(maxDownloadSize.Value);
             }
@@ -198,7 +204,6 @@ namespace Microsoft.WingetCreateCore
                 throw new InvalidOperationException("Resolved download path escapes the installer download directory.");
             }
 
-            using var targetFileStream = File.OpenWrite(targetFile);
             var contentStream = await response.Content.ReadAsStreamAsync();
 
             /*
@@ -213,7 +218,17 @@ namespace Microsoft.WingetCreateCore
                 contentStream.Position = 0;
             }
 
-            await contentStream.CopyToAsync(targetFileStream);
+            try
+            {
+                using var targetFileStream = File.OpenWrite(targetFile);
+                await CopyWithSizeLimitAsync(contentStream, targetFileStream, maxDownloadSize);
+            }
+            catch
+            {
+                // Do not leave a partial or oversized download behind.
+                TryDeleteFile(targetFile);
+                throw;
+            }
 
             return targetFile;
         }
@@ -1225,6 +1240,56 @@ namespace Microsoft.WingetCreateCore
         private static string RemoveInvalidCharsFromString(string value)
         {
             return Regex.Replace(value, InvalidCharacters, string.Empty);
+        }
+
+        /// <summary>
+        /// Copies the source stream to the destination, throwing <see cref="DownloadSizeExceededException"/>
+        /// as soon as the number of bytes read exceeds <paramref name="maxSize"/>. This also covers responses
+        /// without a Content-Length header, where the size is only known once the data has been read.
+        /// </summary>
+        /// <param name="source">Stream to read the downloaded content from.</param>
+        /// <param name="destination">Stream to write the content to.</param>
+        /// <param name="maxSize">The maximum number of bytes allowed, or null for no limit.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        private static async Task CopyWithSizeLimitAsync(Stream source, Stream destination, long? maxSize)
+        {
+            byte[] buffer = new byte[81920];
+            long totalBytes = 0;
+            int bytesRead;
+
+            while ((bytesRead = await source.ReadAsync(buffer.AsMemory(0, buffer.Length))) > 0)
+            {
+                totalBytes += bytesRead;
+                if (maxSize.HasValue && totalBytes > maxSize.Value)
+                {
+                    throw new DownloadSizeExceededException(maxSize.Value);
+                }
+
+                await destination.WriteAsync(buffer.AsMemory(0, bytesRead));
+            }
+        }
+
+        /// <summary>
+        /// Deletes the file at the given path, ignoring any error. Used to clean up after a failed download.
+        /// </summary>
+        /// <param name="path">Path of the file to delete.</param>
+        private static void TryDeleteFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (IOException)
+            {
+                // Best effort only; the original download error is more useful to the caller.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Best effort only; the original download error is more useful to the caller.
+            }
         }
 
         private static void ValidateUrl(string url, bool allowHttp)

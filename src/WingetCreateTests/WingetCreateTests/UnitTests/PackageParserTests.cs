@@ -8,13 +8,20 @@ namespace Microsoft.WingetCreateUnitTests
     using System.IO;
     using System.IO.Compression;
     using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading;
+    using System.Threading.Tasks;
     using AutoMapper;
     using Microsoft.Extensions.Logging.Abstractions;
     using Microsoft.WingetCreateCore;
     using Microsoft.WingetCreateCore.Common;
+    using Microsoft.WingetCreateCore.Common.Exceptions;
     using Microsoft.WingetCreateCore.Models;
     using Microsoft.WingetCreateCore.Models.Installer;
     using Microsoft.WingetCreateTests;
+    using Moq;
+    using Moq.Protected;
     using NUnit.Framework;
     using NUnit.Framework.Legacy;
 
@@ -91,6 +98,53 @@ namespace Microsoft.WingetCreateUnitTests
             finally
             {
                 if (downloadedPath != null && File.Exists(downloadedPath))
+                {
+                    File.Delete(downloadedPath);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a download without a Content-Length header is rejected once it exceeds the size limit,
+        /// and that the partial file is not left in the download directory.
+        /// </summary>
+        [Test]
+        public void DownloadFileWithoutContentLengthOverLimitIsRejectedAndDeleted()
+        {
+            const string fileName = "size-limit-over.bin";
+            string expectedPath = Path.Combine(PackageParser.InstallerDownloadPath, fileName);
+            if (File.Exists(expectedPath))
+            {
+                File.Delete(expectedPath);
+            }
+
+            byte[] payload = new byte[2000];
+            SetMockResponseWithoutContentLength(fileName, payload);
+
+            Assert.ThrowsAsync<DownloadSizeExceededException>(
+                () => PackageParser.DownloadFileAsync($"https://fakedomain.com/{fileName}", false, 1000));
+
+            ClassicAssert.IsFalse(File.Exists(expectedPath), "Partial download was left on disk after the size limit was exceeded.");
+        }
+
+        /// <summary>
+        /// Verifies that a download without a Content-Length header succeeds when it is within the size limit.
+        /// </summary>
+        [Test]
+        public void DownloadFileWithoutContentLengthWithinLimitSucceeds()
+        {
+            const string fileName = "size-limit-within.bin";
+            byte[] payload = new byte[2000];
+            SetMockResponseWithoutContentLength(fileName, payload);
+
+            string downloadedPath = PackageParser.DownloadFileAsync($"https://fakedomain.com/{fileName}", false, 2000).Result;
+            try
+            {
+                ClassicAssert.AreEqual(payload.Length, new FileInfo(downloadedPath).Length);
+            }
+            finally
+            {
+                if (File.Exists(downloadedPath))
                 {
                     File.Delete(downloadedPath);
                 }
@@ -252,6 +306,55 @@ namespace Microsoft.WingetCreateUnitTests
             var mapper = config.CreateMapper();
 
             return mapper.Map<Installer>(installer);
+        }
+
+        /// <summary>
+        /// Sets up a mocked HTTP response for the given file name whose body is streamed without a Content-Length header.
+        /// </summary>
+        /// <param name="fileName">File name in the mocked URL.</param>
+        /// <param name="payload">Body of the mocked response.</param>
+        private static void SetMockResponseWithoutContentLength(string fileName, byte[] payload)
+        {
+            var handlerMock = new Mock<HttpMessageHandler>();
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new UnknownLengthContent(payload),
+            };
+
+            handlerMock
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.Is<HttpRequestMessage>(x => x.RequestUri.AbsoluteUri == $"https://fakedomain.com/{fileName}"),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(response);
+
+            PackageParser.SetHttpMessageHandler(handlerMock.Object);
+        }
+
+        /// <summary>
+        /// HTTP content whose length cannot be computed up front, so no Content-Length header is reported.
+        /// This mirrors a chunked response, where the size is only known once the body has been read.
+        /// </summary>
+        private sealed class UnknownLengthContent : HttpContent
+        {
+            private readonly byte[] payload;
+
+            public UnknownLengthContent(byte[] payload)
+            {
+                this.payload = payload;
+            }
+
+            protected override Task SerializeToStreamAsync(Stream stream, TransportContext context)
+            {
+                return stream.WriteAsync(this.payload, 0, this.payload.Length);
+            }
+
+            protected override bool TryComputeLength(out long length)
+            {
+                length = 0;
+                return false;
+            }
         }
     }
 }
