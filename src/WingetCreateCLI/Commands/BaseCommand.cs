@@ -6,13 +6,15 @@ namespace Microsoft.WingetCreateCLI.Commands
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using System.IO;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Reflection;
     using System.Threading.Tasks;
     using Microsoft.WingetCreateCLI.Logging;
-    using Microsoft.WingetCreateCLI.Properties;
+    using Microsoft.WingetCreateCLI.Models.Settings;
     using Microsoft.WingetCreateCLI.Telemetry;
     using Microsoft.WingetCreateCLI.Telemetry.Events;
     using Microsoft.WingetCreateCore;
@@ -23,8 +25,11 @@ namespace Microsoft.WingetCreateCLI.Commands
     using Microsoft.WingetCreateCore.Models.Installer;
     using Microsoft.WingetCreateCore.Models.Locale;
     using Microsoft.WingetCreateCore.Models.Version;
+    using Newtonsoft.Json;
     using Octokit;
     using RestSharp;
+    using Sharprompt;
+    using Resources = Microsoft.WingetCreateCLI.Properties.Resources;
 
     /// <summary>
     /// Abstract base command class that all commands inherit from.
@@ -52,9 +57,24 @@ namespace Microsoft.WingetCreateCLI.Commands
         private static readonly Dictionary<string, string> DownloadedInstallers = new();
 
         /// <summary>
+        /// Gets the extension of the output manifest files.
+        /// </summary>
+        public static string Extension => Serialization.ManifestSerializer.AssociatedFileExtension;
+
+        /// <summary>
+        /// Gets a value indicating whether or not the command accepts a GitHub token.
+        /// </summary>
+        public virtual bool AcceptsGitHubToken { get; } = true;
+
+        /// <summary>
         /// Gets or sets the GitHub token used to submit a pull request on behalf of the user.
         /// </summary>
         public virtual string GitHubToken { get; set; }
+
+        /// <summary>
+        /// Gets or sets the format of the output manifest files and preview.
+        /// </summary>
+        public virtual ManifestFormat Format { get; set; } = UserSettings.ManifestFormat;
 
         /// <summary>
         /// Gets or sets the winget repo owner to use.
@@ -84,7 +104,7 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// <summary>
         /// Gets or sets a value indicating whether or not to automatically open the PR webpage in the browser after creation.
         /// </summary>
-        public bool OpenPRInBrowser { get; set; } = true;
+        public bool OpenPRInBrowser { get; set; } = UserSettings.OpenPRInBrowser;
 
         /// <summary>
         /// Gets the GitHubClient instance to use for interacting with GitHub from the CLI.
@@ -111,23 +131,19 @@ namespace Microsoft.WingetCreateCLI.Commands
             if (string.IsNullOrEmpty(this.GitHubToken))
             {
                 Logger.Trace("No token parameter, reading cached token");
-                this.GitHubToken = GitHubOAuth.ReadTokenCache();
-
-                if (string.IsNullOrEmpty(this.GitHubToken))
+                if (GitHubOAuth.TryReadTokenCache(out var token))
                 {
-                    if (requireToken)
-                    {
-                        Logger.Trace("No token found in cache, launching OAuth flow");
-                        if (!await this.GetTokenFromOAuth())
-                        {
-                            Logger.Trace("Failed to obtain token from OAuth flow.");
-                            return false;
-                        }
-                    }
-                }
-                else
-                {
+                    this.GitHubToken = token;
                     isCacheToken = true;
+                }
+                else if (requireToken)
+                {
+                    Logger.Trace("No token found in cache, launching OAuth flow");
+                    if (!await this.GetTokenFromOAuth())
+                    {
+                        Logger.Trace("Failed to obtain token from OAuth flow.");
+                        return false;
+                    }
                 }
             }
 
@@ -150,10 +166,12 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// Creates a formatted directory of manifest files from the manifest object models and saves the directory to a local path.
         /// </summary>
         /// <param name="manifests">Wrapper object for manifest object models.</param>
+        /// <param name="manifestRoot">Manifest root name.</param>
         /// <param name="outputDir">Output directory where the manifests are saved locally.</param>
         /// <returns>Path to manifest directory.</returns>
         protected static string SaveManifestDirToLocalPath(
             Manifests manifests,
+            string manifestRoot,
             string outputDir)
         {
             VersionManifest versionManifest = manifests.VersionManifest;
@@ -161,10 +179,11 @@ namespace Microsoft.WingetCreateCLI.Commands
             DefaultLocaleManifest defaultLocaleManifest = manifests.DefaultLocaleManifest;
             List<LocaleManifest> localeManifests = manifests.LocaleManifests;
 
+            outputDir = Environment.ExpandEnvironmentVariables(outputDir);
             string version = versionManifest.PackageVersion;
             string packageId = versionManifest.PackageIdentifier;
-            string manifestDir = Utils.GetAppManifestDirPath(packageId, version);
-            string fullDirPath = Path.Combine(outputDir, manifestDir);
+            string manifestDir = Utils.GetAppManifestDirPath(packageId, version, manifestRoot);
+            string fullDirPath = Path.GetFullPath(Path.Combine(outputDir, manifestDir));
 
             try
             {
@@ -179,22 +198,22 @@ namespace Microsoft.WingetCreateCLI.Commands
                 fullDirPath = Path.Combine(outputDir, manifestDir);
             }
 
-            string versionManifestFileName = Manifests.GetFileName(manifests.VersionManifest);
-            string installerManifestFileName = Manifests.GetFileName(manifests.InstallerManifest);
-            string defaultLocaleManifestFileName = Manifests.GetFileName(manifests.DefaultLocaleManifest);
+            string versionManifestFileName = Manifests.GetFileName(manifests.VersionManifest, Extension);
+            string installerManifestFileName = Manifests.GetFileName(manifests.InstallerManifest, Extension);
+            string defaultLocaleManifestFileName = Manifests.GetFileName(manifests.DefaultLocaleManifest, Extension);
 
-            File.WriteAllText(Path.Combine(fullDirPath, versionManifestFileName), versionManifest.ToYaml());
-            File.WriteAllText(Path.Combine(fullDirPath, installerManifestFileName), installerManifest.ToYaml());
-            File.WriteAllText(Path.Combine(fullDirPath, defaultLocaleManifestFileName), defaultLocaleManifest.ToYaml());
+            File.WriteAllText(Path.Combine(fullDirPath, versionManifestFileName), versionManifest.ToManifestString());
+            File.WriteAllText(Path.Combine(fullDirPath, installerManifestFileName), installerManifest.ToManifestString());
+            File.WriteAllText(Path.Combine(fullDirPath, defaultLocaleManifestFileName), defaultLocaleManifest.ToManifestString());
 
             foreach (LocaleManifest localeManifest in localeManifests)
             {
-                string localeManifestFileName = Manifests.GetFileName(localeManifest);
-                File.WriteAllText(Path.Combine(fullDirPath, localeManifestFileName), localeManifest.ToYaml());
+                string localeManifestFileName = Manifests.GetFileName(localeManifest, Extension);
+                File.WriteAllText(Path.Combine(fullDirPath, localeManifestFileName), localeManifest.ToManifestString());
             }
 
             Console.WriteLine();
-            Logger.InfoLocalized(nameof(Resources.ManifestSaved_Message), fullDirPath);
+            Logger.InfoLocalized(nameof(Resources.ManifestSaved_Message), Common.GetPathForDisplay(fullDirPath, UserSettings.AnonymizePaths));
             Console.WriteLine();
 
             return fullDirPath;
@@ -204,21 +223,28 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// Saves the manifests to a randomly generated directory in the %TEMP% folder and validates them, printing the results to console.
         /// </summary>
         /// <param name="manifests">Manifests object model.</param>
+        /// <param name="format">Format of the serialized manifest. </param>
         /// <returns>A boolean value indicating whether validation of the manifests was successful.</returns>
-        protected static bool ValidateManifestsInTempDir(Manifests manifests)
+        protected static bool ValidateManifestsInTempDir(Manifests manifests, ManifestFormat format)
         {
-            string versionManifestFileName = Manifests.GetFileName(manifests.VersionManifest);
-            string installerManifestFileName = Manifests.GetFileName(manifests.InstallerManifest);
-            string defaultLocaleManifestFileName = Manifests.GetFileName(manifests.DefaultLocaleManifest);
+            string versionManifestFileName = Manifests.GetFileName(manifests.VersionManifest, Extension);
+            string installerManifestFileName = Manifests.GetFileName(manifests.InstallerManifest, Extension);
+            string defaultLocaleManifestFileName = Manifests.GetFileName(manifests.DefaultLocaleManifest, Extension);
 
             string randomDirPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(randomDirPath);
 
-            File.WriteAllText(Path.Combine(randomDirPath, versionManifestFileName), manifests.VersionManifest.ToYaml());
-            File.WriteAllText(Path.Combine(randomDirPath, installerManifestFileName), manifests.InstallerManifest.ToYaml());
-            File.WriteAllText(Path.Combine(randomDirPath, defaultLocaleManifestFileName), manifests.DefaultLocaleManifest.ToYaml());
+            File.WriteAllText(Path.Combine(randomDirPath, versionManifestFileName), manifests.VersionManifest.ToManifestString());
+            File.WriteAllText(Path.Combine(randomDirPath, installerManifestFileName), manifests.InstallerManifest.ToManifestString());
+            File.WriteAllText(Path.Combine(randomDirPath, defaultLocaleManifestFileName), manifests.DefaultLocaleManifest.ToManifestString());
 
-            bool result = ValidateManifest(randomDirPath);
+            foreach (LocaleManifest localeManifest in manifests.LocaleManifests)
+            {
+                string localeManifestFileName = Manifests.GetFileName(localeManifest, Extension);
+                File.WriteAllText(Path.Combine(randomDirPath, localeManifestFileName), localeManifest.ToManifestString());
+            }
+
+            bool result = ValidateManifest(randomDirPath, format);
             Directory.Delete(randomDirPath, true);
             return result;
         }
@@ -284,9 +310,10 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// <summary>
         /// Downloads the package file from the provided installer url.
         /// </summary>
-        /// /// <param name="installerUrl"> Installer Url to be downloaded. </param>
+        /// <param name="installerUrl">Installer Url to be downloaded. </param>
+        /// <param name="allowHttp">The flag indicating whether to allow HTTP downloads.</param>
         /// <returns>Package file.</returns>
-        protected static async Task<string> DownloadPackageFile(string installerUrl)
+        protected static async Task<string> DownloadPackageFile(string installerUrl, bool allowHttp)
         {
             Logger.InfoLocalized(nameof(Resources.DownloadInstaller_Message), installerUrl);
 
@@ -308,7 +335,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             try
             {
-                string packageFilePath = await PackageParser.DownloadFileAsync(installerUrl);
+                string packageFilePath = await PackageParser.DownloadFileAsync(installerUrl, allowHttp, PackageParser.MaxInstallerDownloadSizeInBytes);
                 TelemetryManager.Log.WriteEvent(new DownloadInstallerEvent { IsSuccessful = true });
                 DownloadedInstallers.Add(installerUrl, packageFilePath);
                 return packageFilePath;
@@ -353,6 +380,16 @@ namespace Microsoft.WingetCreateCLI.Commands
                     Logger.ErrorLocalized(nameof(Resources.DownloadConnectionTimeout_Error));
                     return null;
                 }
+                else if (e is NotSupportedException)
+                {
+                    Logger.ErrorLocalized(nameof(Resources.DownloadProtocolNotSupported_Error));
+                    return null;
+                }
+                else if (e is DownloadHttpsOnlyException)
+                {
+                    Logger.ErrorLocalized(nameof(Resources.DownloadHttpsOnly_Error));
+                    return null;
+                }
                 else
                 {
                     throw;
@@ -364,9 +401,20 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// Utilizes WingetUtil to validate a specified manifest.
         /// </summary>
         /// <param name="manifestPath"> Path to the manifest file to be validated. </param>
+        /// <param name="format"> Format of the manifest file. </param>"
         /// <returns>Bool indicating the validity of the manifest file. </returns>
-        protected static bool ValidateManifest(string manifestPath)
+        protected static bool ValidateManifest(string manifestPath, ManifestFormat format)
         {
+            bool skipValidation = format != ManifestFormat.Yaml;
+
+            // Skip validation because of https://github.com/microsoft/winget-cli/issues/5336
+            // More discussion in the PR https://github.com/microsoft/winget-create/pull/593
+            if (skipValidation)
+            {
+                Logger.WarnLocalized(nameof(Resources.SkippingManifestValidation_Message));
+                return true;
+            }
+
             (bool success, string message) = WinGetUtil.ValidateManifest(manifestPath);
 
             if (success)
@@ -392,35 +440,36 @@ namespace Microsoft.WingetCreateCLI.Commands
         {
             Logger.Debug(Resources.GenerateManifestPreview_Message);
             Logger.Info(Resources.VersionManifestPreview_Message);
-            Console.WriteLine(manifests.VersionManifest.ToYaml());
+            Console.WriteLine(manifests.VersionManifest.ToManifestString());
             Logger.Info(Resources.InstallerManifestPreview_Message);
-            Console.WriteLine(manifests.InstallerManifest.ToYaml());
+            Console.WriteLine(manifests.InstallerManifest.ToManifestString());
             Logger.Info(Resources.DefaultLocaleManifestPreview_Message);
-            Console.WriteLine(manifests.DefaultLocaleManifest.ToYaml());
+            Console.WriteLine(manifests.DefaultLocaleManifest.ToManifestString());
         }
 
         /// <summary>
         /// Removes fields with empty string values from all manifests.
         /// </summary>
         /// <param name="manifests">Wrapper object containing the manifest object models.</param>
-        protected static void RemoveEmptyStringFieldsInManifests(Manifests manifests)
+        protected static void RemoveEmptyStringAndListFieldsInManifests(Manifests manifests)
         {
-            RemoveEmptyStringFields(manifests.InstallerManifest);
-            RemoveEmptyStringFields(manifests.DefaultLocaleManifest);
+            RemoveEmptyStringAndListFields(manifests.InstallerManifest);
+            RemoveEmptyStringAndListFields(manifests.DefaultLocaleManifest);
 
             foreach (var localeManifest in manifests.LocaleManifests)
             {
-                RemoveEmptyStringFields(localeManifest);
+                RemoveEmptyStringAndListFields(localeManifest);
             }
 
             foreach (var installer in manifests.InstallerManifest.Installers)
             {
-                RemoveEmptyStringFields(installer);
+                RemoveEmptyStringAndListFields(installer);
             }
         }
 
         /// <summary>
         /// Shifts common installer fields from manifest root to installer level.
+        /// If value is already defined at the installer level, then it should not be overwritten.
         /// </summary>
         /// <param name="installerManifest">Wrapper object containing the installer manifest object models.</param>
         protected static void ShiftRootFieldsToInstallerLevel(InstallerManifest installerManifest)
@@ -438,8 +487,13 @@ namespace Microsoft.WingetCreateCLI.Commands
                 {
                     foreach (var installer in installerManifest.Installers)
                     {
-                        // Copy the value to installer level
-                        installer.GetType().GetProperty(property.Name).SetValue(installer, rootValue);
+                        var installerProperty = installer.GetType().GetProperty(property.Name);
+
+                        // Only set the value if it is null at the installer level
+                        if (installerProperty.GetValue(installer) == null)
+                        {
+                            installerProperty.SetValue(installer, rootValue);
+                        }
                     }
 
                     // Set root value to null
@@ -509,6 +563,83 @@ namespace Microsoft.WingetCreateCLI.Commands
         }
 
         /// <summary>
+        /// Prompts user to enter values for the optional properties of the manifest.
+        /// </summary>
+        /// <typeparam name="T">Type of the manifest.</typeparam>
+        /// <param name="manifest">Object model of the manifest.</param>
+        /// <param name="optionalPropertiesNames">Optional parameter to specify the list of property names to be prompted for.</param>
+        protected static void PromptOptionalProperties<T>(T manifest, List<string> optionalPropertiesNames = null)
+        {
+            List<PropertyInfo> optionalProperties;
+            if (optionalPropertiesNames == null)
+            {
+                optionalProperties = manifest.GetType().GetProperties().ToList().Where(p =>
+                    p.GetCustomAttribute<RequiredAttribute>() == null &&
+                    p.GetCustomAttribute<JsonPropertyAttribute>() != null).ToList();
+            }
+            else
+            {
+                optionalProperties = manifest.GetType().GetProperties().Where(p => optionalPropertiesNames.Contains(p.Name)).ToList();
+            }
+
+            foreach (var property in optionalProperties)
+            {
+                Type type = property.PropertyType;
+                if (type.IsEnumerable())
+                {
+                    Type elementType = type.GetGenericArguments().SingleOrDefault();
+                    if (elementType.IsNonStringClassType() && !Prompt.Confirm(string.Format(Resources.EditObjectTypeField_Message, property.Name)))
+                    {
+                        continue;
+                    }
+                }
+
+                PromptHelper.PromptPropertyAndSetValue(manifest, property.Name, property.GetValue(manifest));
+                Logger.Trace($"Property [{property.Name}] set to the value [{property.GetValue(manifest)}]");
+            }
+        }
+
+        /// <summary>
+        /// Displays the preview of the default locale manifest to the console.
+        /// </summary>
+        /// <param name="defaultLocaleManifest">Object model of the default locale manifest.</param>
+        protected static void DisplayDefaultLocaleManifest(DefaultLocaleManifest defaultLocaleManifest)
+        {
+            Logger.InfoLocalized(nameof(Resources.DefaultLocaleManifest_Message), defaultLocaleManifest.PackageLocale);
+            Console.WriteLine(defaultLocaleManifest.ToManifestString(true));
+        }
+
+        /// <summary>
+        /// Displays the preview of all the locale manifests to the console.
+        /// </summary>
+        /// <param name="localeManifests">List of locale manifest object models.</param>
+        protected static void DisplayLocaleManifests(List<LocaleManifest> localeManifests)
+        {
+            foreach (var localeManifest in localeManifests)
+            {
+                Logger.InfoLocalized(nameof(Resources.LocaleManifest_Message), localeManifest.PackageLocale);
+                Console.WriteLine(localeManifest.ToManifestString(true));
+            }
+        }
+
+        /// <summary>
+        /// Ensures that the manifestVersion is consistent across all manifest object models.
+        /// </summary>
+        /// <param name="manifests">Manifests object model.</param>
+        protected static void EnsureManifestVersionConsistency(Manifests manifests)
+        {
+            string latestManifestVersion = new VersionManifest().ManifestVersion;
+            manifests.VersionManifest.ManifestVersion = latestManifestVersion;
+            manifests.DefaultLocaleManifest.ManifestVersion = latestManifestVersion;
+            manifests.InstallerManifest.ManifestVersion = latestManifestVersion;
+
+            foreach (var localeManifest in manifests.LocaleManifests)
+            {
+                localeManifest.ManifestVersion = latestManifestVersion;
+            }
+        }
+
+        /// <summary>
         /// Launches the GitHub OAuth flow and obtains a GitHub token.
         /// </summary>
         /// <returns>A boolean value indicating whether the OAuth login flow was successful.</returns>
@@ -530,7 +661,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             if (string.IsNullOrEmpty(this.GitHubToken))
             {
-                // User must've cancelled OAuth flow, we can't proceed successfully
+                // User must have cancelled OAuth flow, we can't proceed successfully
                 Logger.WarnLocalized(nameof(Resources.NoTokenResponse_Message));
                 return false;
             }
@@ -613,9 +744,19 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// <param name="prTitle">Optional parameter specifying the title for the pull request.</param>
         /// <param name="shouldReplace">Optional parameter specifying whether the new submission should replace an existing manifest.</param>
         /// <param name="replaceVersion">Optional parameter specifying the version of the manifest to be replaced.</param>
+        /// <param name="manifestRoot">Manifest root name.</param>
         /// <returns>A <see cref="Task"/> representing the success of the asynchronous operation.</returns>
-        protected async Task<bool> GitHubSubmitManifests(Manifests manifests, string prTitle = null, bool shouldReplace = false, string replaceVersion = null)
+        protected async Task<bool> GitHubSubmitManifests(Manifests manifests, string prTitle = null, bool shouldReplace = false, string replaceVersion = null, string manifestRoot = Constants.WingetManifestRoot)
         {
+            // Community repo only supports yaml submissions.
+            if (this.WingetRepo == DefaultWingetRepo &&
+                this.WingetRepoOwner == DefaultWingetRepoOwner &&
+                this.Format != ManifestFormat.Yaml)
+            {
+                Logger.ErrorLocalized(nameof(Resources.FormatNotSupportedForDefaultRepo_Error));
+                return false;
+            }
+
             if (string.IsNullOrEmpty(this.GitHubToken))
             {
                 Logger.WarnLocalized(nameof(Resources.NoTokenProvided_Message));
@@ -627,7 +768,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             try
             {
-                PullRequest pullRequest = await this.GitHubClient.SubmitPullRequestAsync(manifests, this.SubmitPRToFork, prTitle, shouldReplace, replaceVersion);
+                Octokit.PullRequest pullRequest = await this.GitHubClient.SubmitPullRequestAsync(manifests, this.SubmitPRToFork, prTitle, shouldReplace, replaceVersion, manifestRoot);
                 this.PullRequestNumber = pullRequest.Number;
                 PullRequestEvent pullRequestEvent = new PullRequestEvent { IsSuccessful = true, PullRequestNumber = pullRequest.Number };
                 TelemetryManager.Log.WriteEvent(pullRequestEvent);
@@ -668,6 +809,24 @@ namespace Microsoft.WingetCreateCLI.Commands
                     Logger.ErrorLocalized(nameof(Resources.SyncForkWithUpstream_Message));
                     return false;
                 }
+                else if (e is BranchMergeConflictException)
+                {
+                    // While attempting to sync fork through the GitHub API, a branch merge conflict was detected.
+                    // The user will need to manually resolve the conflict.
+                    Logger.ErrorLocalized(nameof(Resources.BranchMergeConflict_Message));
+                    return false;
+                }
+                else if (e is GenericSyncFailureException)
+                {
+                    // While attempting to sync fork through the GitHub API, a generic sync failure occurred.
+                    Logger.ErrorLocalized(nameof(Resources.SyncForkFailed_Message));
+                    return false;
+                }
+                else if (e is HttpRequestException)
+                {
+                    Logger.ErrorLocalized(nameof(Resources.NetworkConnectionFailure_Message));
+                    return false;
+                }
                 else
                 {
                     throw;
@@ -681,7 +840,7 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// Returns the title to be used for the pull request.
         /// </summary>
         /// <param name="currentManifest">Manifest object containing metadata of new manifest to be submitted.</param>
-        /// <param name="repositoryManifest">Manifest object representing an already exisitng manifest in the repository.</param>
+        /// <param name="repositoryManifest">Manifest object representing an already existing manifest in the repository.</param>
         /// <returns>A string representing the pull request title.</returns>
         protected string GetPRTitle(Manifests currentManifest, Manifests repositoryManifest = null)
         {
@@ -711,17 +870,28 @@ namespace Microsoft.WingetCreateCLI.Commands
         }
 
         /// <summary>
-        /// Removes fields with empty string values from a given object.
+        /// Removes fields with empty string and list values from a given object.
         /// </summary>
         /// <param name="obj">Object to remove empty string fields from.</param>
-        private static void RemoveEmptyStringFields(object obj)
+        private static void RemoveEmptyStringAndListFields(object obj)
         {
             var stringProperties = obj.GetType().GetProperties()
                 .Where(p => p.PropertyType == typeof(string));
+            var listProperties = obj.GetType().GetProperties()
+                .Where(p => p.PropertyType.IsGenericType &&
+                            p.PropertyType.GetGenericTypeDefinition() == typeof(List<>));
 
             foreach (var prop in stringProperties)
             {
                 if ((string)prop.GetValue(obj) == string.Empty)
+                {
+                    prop.SetValue(obj, null);
+                }
+            }
+
+            foreach (var prop in listProperties)
+            {
+                if (prop.GetValue(obj) is IList list && list.Count == 0)
                 {
                     prop.SetValue(obj, null);
                 }

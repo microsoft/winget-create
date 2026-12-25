@@ -237,7 +237,9 @@
     <value>GitHub 登录失败。</value>
   </data>
   <data name="GitHubToken_HelpText" xml:space="preserve">
-    <value>GitHub 个人访问令牌，用于直接提交到 Windows 程序包管理器库。如果未提供任何令牌，工具将提示 GitHub 登录凭据。</value>
+    <value>用于直接提交到 Windows 程序包管理器存储库的 GitHub 个人访问令牌。如果未提供令牌，工具将提示输入 GitHub 登录凭据。
+
+警告: 使用此参数可能会导致令牌被记录。请考虑替代方法 https://aka.ms/winget-create-token。</value>
   </data>
   <data name="Heading" xml:space="preserve">
     <value>Windows 程序包管理器清单创建程序 v{0}</value>
@@ -312,11 +314,11 @@
   <data name="Name_KeywordDescription" xml:space="preserve">
     <value>程序包名 |例如 Visual Studio|</value>
   </data>
-  <data name="NewCommand_Description" xml:space="preserve">
+  <data name="NewCommand_PrePrompt_Header" xml:space="preserve">
     <value>按 ENTER 提交每个问题的值，包括接受 (默认) 值。</value>
   </data>
   <data name="NewCommand_Header" xml:space="preserve">
-    <value>此工具将引导你完成一系列问题，以帮助你创建程序包清单。</value>
+    <value>此命令将引导你浏览一系列问题以帮助你创建程序包清单。</value>
   </data>
   <data name="NewCommand_HelpText" xml:space="preserve">
     <value>启动一系列问题以帮助生成新清单</value>
@@ -325,13 +327,13 @@
     <value>请检查提供的包参数是否正确。</value>
   </data>
   <data name="OutputDirectory_HelpText" xml:space="preserve">
-    <value>将新创建的清单保存到本地的输出目录</value>
+    <value>用于在本地存储生成的清单的输出目录。</value>
   </data>
   <data name="PackageFamilyName_KeywordDescription" xml:space="preserve">
     <value>MSIX 安装程序包系列名称</value>
   </data>
   <data name="PackageLocale_KeywordDescription" xml:space="preserve">
-    <value>程序包元数据区域设置</value>
+    <value>程序包元数据区域设置 |例如 en-US|</value>
   </data>
   <data name="PackageUrl_KeywordDescription" xml:space="preserve">
     <value>程序包主页</value>
@@ -540,7 +542,8 @@
     <value>可在以下位置找到更多帮助： https://aka.ms/winget-create</value>
   </data>
   <data name="PrivacyStatement_HelpText" xml:space="preserve">
-    <value>隐私声明: https://aka.ms/privacy</value>
+    <value>隐私声明: {0}</value>
+    <comment>{0} - represents the privacy statement url</comment>
   </data>
   <data name="HttpResponseUnsuccessful_Error" xml:space="preserve">
     <value>HTTP 响应失败。状态代码: {0}</value>
@@ -652,6 +655,9 @@
   <data name="InvalidGitHubToken_Message" xml:space="preserve">
     <value>令牌无效。请生成新的 GitHub 令牌，然后重试。</value>
   </data>
+  <data name="GitHubTokenWarning_Message" xml:space="preserve">
+    <value>警告： 使用 --token 参数可能会导致记录令牌。考虑替代方法 https://aka.ms/winget-create-token.</value>
+  </data>
   <data name="RateLimitExceeded_Message" xml:space="preserve">
     <value>已超过 GitHub API 速率限制。要提高速率限制，请向 GitHub 令牌提供 “-t” 标记或使用 “token --store” 命令存储一个标记。</value>
     <comment>'-t' refers to a command line switch argument
@@ -691,15 +697,12 @@
   <data name="MultipleMatchedInstaller_Error" xml:space="preserve">
     <value>从 URL 中检测到 {0} {1} 安装程序的多个匹配项： {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type
-
 {2} - will be replaced with the installer</comment>
   </data>
   <data name="UnmatchedInstaller_Error" xml:space="preserve">
     <value>未从 URL 中找到与 {0} {1} 安装程序匹配： {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type 
 {2} - will be replaced with the installer</comment>
   </data>
@@ -805,9 +808,9 @@
   <data name="MultipleArchitectureOverride_Error" xml:space="preserve">
     <value>检测到多个体系结构。只能为替代指定一个体系结构。</value>
   </data>
-  <data name="UnableToParseOverride_Error" xml:space="preserve">
-    <value>无法分析指定的替代 {0}。</value>
-    <comment>{0} - represents the override string that failed to parse.</comment>
+  <data name="UnableToParseArgument_Error" xml:space="preserve">
+    <value>无法分析指定的参数 {0}。</value>
+    <comment>{0} - represents the url argument that failed to parse.</comment>
   </data>
   <data name="Example_UpdateCommand_OverrideArchitecture" xml:space="preserve">
     <value>替代安装程序的体系结构</value>
@@ -961,7 +964,7 @@
   <data name="NestedInstallerParsing_HelpText" xml:space="preserve">
     <value>正在从{1}分析嵌套安装程序“{0}”</value>
     <comment>{0} - will be replaced with RelativeFilePath of the nested installer
-    {1} - will be replaced by the InstallerUrl</comment>
+{1} - will be replaced by the InstallerUrl</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Error" xml:space="preserve">
     <value>在 zip 存档中找不到嵌套安装程序： {0}。请使用交互模式更新此包。</value>
@@ -997,8 +1000,8 @@
   <data name="MultipleScopeOverride_Error" xml:space="preserve">
     <value>检测到多个作用域。只能为替代指定一个作用域。</value>
   </data>
-  <data name="OverrideLimitExceeded_Error" xml:space="preserve">
-    <value>为以下安装程序 URL 指定的替代太多： {0}</value>
+  <data name="ArgumentLimitExceeded_Error" xml:space="preserve">
+    <value>为以下安装程序 URL 指定的参数太多： {0}</value>
     <comment>{0} - represents the installer URL argument that the user is providing. The installer URL can be modified by appending '|scope|architecture' to override the detected values for that particular installer.</comment>
   </data>
   <data name="OverridingScope_Warning" xml:space="preserve">
@@ -1033,13 +1036,11 @@
   <data name="MultipleMatchingNestedInstallersFound_Error" xml:space="preserve">
     <value>为来自 {1} 的 "{0}" 找到多个匹配项。请使用交互模式更新此包。</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="MultipleMatchingNestedInstallersFound_Warning" xml:space="preserve">
     <value>在 {1} 中找到了多个“{0}”的匹配项</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Warning" xml:space="preserve">
@@ -1105,9 +1106,7 @@
   <data name="VersionDoesNotExist_Error" xml:space="preserve">
     <value>Windows 程序包管理器存储库中不存在 {1} 的版本 {0}。</value>
     <comment>{0} - will be replaced with the package version
-
-{1} - will be replaced with the package ID
-</comment>
+{1} - will be replaced with the package ID</comment>
   </data>
   <data name="ReplaceVersion_HelpText" xml:space="preserve">
     <value>可选。与 replace 参数一起使用的程序包版本，用于替换 Windows 程序包管理器存储库中旧版本的清单。</value>
@@ -1120,5 +1119,365 @@
   </data>
   <data name="AutoReplacingPreviousVersion_Message" xml:space="preserve">
     <value>检测到虚数 URL。提交将自动替换以前的版本。</value>
+  </data>
+  <data name="SentenceBadFormatConversionErrorOption" xml:space="preserve">
+    <value>选项“{0}”的定义格式不正确。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceBadFormatConversionErrorValue" xml:space="preserve">
+    <value>未绑定到选项名称的值的定义格式不正确。</value>
+  </data>
+  <data name="SentenceBadFormatTokenError" xml:space="preserve">
+    <value>无法识别令牌“{0}”。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line token</comment>
+  </data>
+  <data name="SentenceBadVerbSelectedError" xml:space="preserve">
+    <value>无法识别谓词“{0}”。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line verb</comment>
+  </data>
+  <data name="SentenceErrorsHeadingText" xml:space="preserve">
+    <value>错误:</value>
+  </data>
+  <data name="SentenceHelpCommandTextOption" xml:space="preserve">
+    <value>显示此帮助屏幕。</value>
+  </data>
+  <data name="SentenceHelpCommandTextVerb" xml:space="preserve">
+    <value>显示有关特定命令的详细信息。</value>
+  </data>
+  <data name="SentenceMissingRequiredOptionError" xml:space="preserve">
+    <value>缺少必需的选项“{0}”。</value>
+    <comment>{0} - will be replaced with the required command-line option</comment>
+  </data>
+  <data name="SentenceMissingValueOptionError" xml:space="preserve">
+    <value>选项“{0}”没有值。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceMutuallyExclusiveSetErrors" xml:space="preserve">
+    <value>选项: {0} 与 {1} 不兼容。</value>
+    <comment>{0} - will be replaced with one or more provided command-line option(s)
+{1} - will be replaced with one or more provided command-line option(s)</comment>
+  </data>
+  <data name="SentenceNoVerbSelectedError" xml:space="preserve">
+    <value>未选择谓词。</value>
+  </data>
+  <data name="SentenceOptionGroupWord" xml:space="preserve">
+    <value>小组</value>
+  </data>
+  <data name="SentenceRepeatedOptionError" xml:space="preserve">
+    <value>选项“{0}”定义多次。</value>
+    <comment>{0} - will be replaced with the repeated command-line option</comment>
+  </data>
+  <data name="SentenceRequiredWord" xml:space="preserve">
+    <value>必填。</value>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorOption" xml:space="preserve">
+    <value>序列选项“{0}”的定义项数少于或多于所需项。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorValue" xml:space="preserve">
+    <value>未绑定到选项名称的序列值定义的项少于所需项。</value>
+  </data>
+  <data name="SentenceSetValueExceptionError" xml:space="preserve">
+    <value>将值设置为选项“{0}”时出错: {1}</value>
+    <comment>{0} - will be replaced with the provided command-line option
+{1} - will be replaced with the provided value for the command-line option</comment>
+  </data>
+  <data name="SentenceUnknownOptionError" xml:space="preserve">
+    <value>选项“{0}”未知。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line option</comment>
+  </data>
+  <data name="SentenceUsageHeadingText" xml:space="preserve">
+    <value>使用方法:</value>
+  </data>
+  <data name="SentenceVersionCommandText" xml:space="preserve">
+    <value>显示版本信息。</value>
+  </data>
+  <data name="SentenceMissingRequiredValueError" xml:space="preserve">
+    <value>缺少未绑定到选项名称的必需值。</value>
+  </data>
+  <data name="OperatingSystem_Info" xml:space="preserve">
+    <value>操作系统: {0}</value>
+    <comment>{0} - represents the version of the operating system installed on the user's machine</comment>
+  </data>
+  <data name="Path_Heading" xml:space="preserve">
+    <value>路径</value>
+  </data>
+  <data name="SystemArchitecture_Info" xml:space="preserve">
+    <value>系统体系结构: {0}</value>
+    <comment>{0} - represents the CPU architecture of the user's machine</comment>
+  </data>
+  <data name="WingetCreateDirectories_Heading" xml:space="preserve">
+    <value>Winget-Create 目录</value>
+  </data>
+  <data name="InstallerCache_Heading" xml:space="preserve">
+    <value>安装程序缓存</value>
+  </data>
+  <data name="Logs_Heading" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="UserSettings_Heading" xml:space="preserve">
+    <value>用户设置</value>
+  </data>
+  <data name="Homepage_Heading" xml:space="preserve">
+    <value>主页</value>
+  </data>
+  <data name="InfoCommand_HelpText" xml:space="preserve">
+    <value>显示工具的常规信息</value>
+  </data>
+  <data name="LicenseAgreement_Heading" xml:space="preserve">
+    <value>许可协议</value>
+  </data>
+  <data name="Links_Heading" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="PrivacyStatement_Heading" xml:space="preserve">
+    <value>隐私声明</value>
+  </data>
+  <data name="ThirdPartyNotices_Heading" xml:space="preserve">
+    <value>第三方声明</value>
+  </data>
+  <data name="CommandsAvailable_Message" xml:space="preserve">
+    <value>下列命令有效:</value>
+  </data>
+  <data name="GenerateNewLocalePreview_Message" xml:space="preserve">
+    <value>正在生成已创建区域设置的预览...</value>
+  </data>
+  <data name="AddAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>是否要添加其他区域设置属性?</value>
+  </data>
+  <data name="CreateAnotherLocale_Message" xml:space="preserve">
+    <value>是否要创建另一个区域设置?</value>
+  </data>
+  <data name="DefaultLocale_MenuItem" xml:space="preserve">
+    <value>默认区域设置</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForLatestVersion" xml:space="preserve">
+    <value>为最新版本的包添加新区域设置</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForSpecificVersion" xml:space="preserve">
+    <value>为包的特定版本添加新区域设置</value>
+  </data>
+  <data name="Example_NewLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>创建新区域设置并将生成的清单保存到指定目录</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>更新现有区域设置并将生成的清单保存到指定目录</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForLatestVersion" xml:space="preserve">
+    <value>更新包的最新版本的现有区域设置</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForSpecificVersion" xml:space="preserve">
+    <value>更新包的特定版本的现有区域设置</value>
+  </data>
+  <data name="GenerateUpdatedLocalePreview_Message" xml:space="preserve">
+    <value>正在生成已更新区域设置的预览...</value>
+  </data>
+  <data name="InvalidLocale_ErrorMessage" xml:space="preserve">
+    <value>无效的区域设置。输入有效的语言标记。</value>
+  </data>
+  <data name="LocaleAlreadyExists_ErrorMessage" xml:space="preserve">
+    <value>已存在与输入区域设置“{0}”匹配的区域设置清单。使用 update-locale 命令更新现有区域设置清单。</value>
+    <comment>{0} - represents the input package locale string</comment>
+  </data>
+  <data name="NewLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>要为其添加新区域设置的包的版本。</value>
+  </data>
+  <data name="SelectExistingLocale_Message" xml:space="preserve">
+    <value>选择现有区域设置</value>
+  </data>
+  <data name="UpdateAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>是否要修改其他区域设置属性?</value>
+  </data>
+  <data name="UpdateAnotherLocale_Message" xml:space="preserve">
+    <value>是否要更新另一个区域设置?</value>
+  </data>
+  <data name="UpdateLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>要为其更新区域设置的包的版本。</value>
+  </data>
+  <data name="NewLocaleCommand_HelpText" xml:space="preserve">
+    <value>启动一系列问题以帮助生成新的区域设置清单</value>
+  </data>
+  <data name="ReferenceLocale_HelpText" xml:space="preserve">
+    <value>要用作默认值引用的现有区域设置清单。如果未提供，将使用默认区域设置清单。</value>
+  </data>
+  <data name="UpdateLocaleCommand_HelpText" xml:space="preserve">
+    <value>启动一系列问题以帮助更新现有区域设置清单</value>
+  </data>
+  <data name="ReferenceLocaleNotFound_Error" xml:space="preserve">
+    <value>清单中不存在引用区域设置。</value>
+  </data>
+  <data name="FieldSetToValue_Message" xml:space="preserve">
+    <value>[{0}] 值为: {1}</value>
+    <comment>{0} - represents the name of the manifest field
+{1} - represents the value of the manifest field</comment>
+  </data>
+  <data name="UpdateLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>要更新其清单的包区域设置。如果未提供，该工具将提示你选择现有区域设置的列表。</value>
+  </data>
+  <data name="NewLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>要为其创建新清单的包区域设置。如果未提供，工具将提示此值。</value>
+  </data>
+  <data name="LocaleDoesNotExist_Message" xml:space="preserve">
+    <value>输入区域设置“{0}”清单不存在。使用 new-locale 命令生成新的区域设置清单。</value>
+    <comment>{0} - represents the package locale string</comment>
+  </data>
+  <data name="SwitchToNewLocaleFlow_Message" xml:space="preserve">
+    <value>是否要改为创建区域设置清单?</value>
+  </data>
+  <data name="SwitchToUpdateLocaleFlow_Message" xml:space="preserve">
+    <value>是否要改为更新区域设置清单?</value>
+  </data>
+  <data name="DownloadCommandProhibited_KeywordDescription" xml:space="preserve">
+    <value>指示是否禁止下载安装程序进行脱机安装</value>
+  </data>
+  <data name="NewLocaleCommand_Header" xml:space="preserve">
+    <value>此命令将引导你浏览一系列问题，以帮助生成新的区域设置清单。</value>
+  </data>
+  <data name="NewLocaleCommand_PrePrompt_Header" xml:space="preserve">
+    <value>按 Enter 提交每个问题的值，包括接受引用区域设置清单中的 (引用) 值。</value>
+  </data>
+  <data name="SubmitFlagMissing_Warning" xml:space="preserve">
+    <value>提供了提交参数。是否忘记了包含 --submit， -s 标志?</value>
+    <comment>'--submit, -s' refers to a command line switch argument</comment>
+  </data>
+  <data name="ReplacePackageIdDoesNotExist_Error" xml:space="preserve">
+    <value>无法执行替换操作。Windows 程序包管理器存储库中不存在包标识符 '{0}'。</value>
+    <comment>{0} - will be replaced with the ID of the package</comment>
+  </data>
+  <data name="ReplaceVersionEqualsSubmitVersion_ErrorMessage" xml:space="preserve">
+    <value>替换版本不能等于提交版本。</value>
+  </data>
+  <data name="InvalidManifestFormat_ErrorMessage" xml:space="preserve">
+    <value>提供的清单格式无效。</value>
+  </data>
+  <data name="ManifestFormat_HelpText" xml:space="preserve">
+    <value>清单的输出格式。默认值为 “yaml”。</value>
+  </data>
+  <data name="FormatNotSupportedForDefaultRepo_Error" xml:space="preserve">
+    <value>不支持格式。Windows 程序包管理器社区存储库仅接受 “yaml” 清单提交。</value>
+  </data>
+  <data name="Example_TokenCommand_ClearExistingToken" xml:space="preserve">
+    <value>清除缓存的 GitHub 令牌</value>
+  </data>
+  <data name="Example_TokenCommand_StoreNewToken" xml:space="preserve">
+    <value>在本地缓存中存储新的 GitHub 令牌</value>
+  </data>
+  <data name="UnchangedDisplayVersion_Warning" xml:space="preserve">
+    <value>基清单包含尚未更新的 DisplayVersion。使用 --display-version CLI 参数或在安装程序 URL 中提供版本。</value>
+  </data>
+  <data name="DisplayVersion_HelpText" xml:space="preserve">
+    <value>更新显示版本字段时要使用的版本。安装程序 URL 参数中提供的版本优先于此值。</value>
+  </data>
+  <data name="UsingDisplayVersion_Message" xml:space="preserve">
+    <value>对 {0} 使用显示版本“{1}”</value>
+    <comment>{0} - will be replaced with the display version provided in the installer URL
+{1} - will be replaced by the installer URL</comment>
+  </data>
+  <data name="InstallerWithMultipleDisplayVersions_Warning" xml:space="preserve">
+    <value>检测到具有多个显示版本的单个安装程序。Winget-Create 将仅更新给定安装程序的第一个 DisplayVersion。</value>
+  </data>
+  <data name="CouldNotPopulateGitHubMetadata_Warning" xml:space="preserve">
+    <value>无法通过 GitHub 的 API 填充清单元数据。</value>
+  </data>
+  <data name="PopulatedGitHubMetadata_Message" xml:space="preserve">
+    <value>检测到 GitHub URL。CLI 已自动填充某些清单字段。</value>
+  </data>
+  <data name="ReleaseDate_HelpText" xml:space="preserve">
+    <value>更新发布日期字段时要使用的日期。预期格式为“YYYY-MM-DD”。</value>
+  </data>
+  <data name="ReleaseNotesUrl_HelpText" xml:space="preserve">
+    <value>更新发行说明 URL 字段时要使用的 URL。</value>
+  </data>
+  <data name="RepairBehavior_KeywordDescription" xml:space="preserve">
+    <value>修复方法</value>
+  </data>
+  <data name="Repair_KeywordDescription" xml:space="preserve">
+    <value>传递给安装程序、ModifyPath ARP 命令或卸载程序 ARP 命令以进行修复的值</value>
+  </data>
+  <data name="ArchiveBinariesDependOnPath_KeywordDescription" xml:space="preserve">
+    <value>指示安装位置是否应直接添加到 PATH 环境变量。仅适用于包含便携包的存档。</value>
+  </data>
+  <data name="ConfirmZippedBinary_Message" xml:space="preserve">
+    <value>此可执行文件是否依赖于 dLL 或 zip 存档中存在的任何其他文件?</value>
+  </data>
+  <data name="SyncForkFailed_Message" xml:space="preserve">
+    <value>分叉存储库无法与上游提交同步。请手动同步分叉，然后重试。</value>
+  </data>
+  <data name="BranchMergeConflict_Message" xml:space="preserve">
+    <value>由于合并冲突，分叉存储库无法与上游提交同步。请手动解决冲突，然后重试。</value>
+  </data>
+  <data name="DscCommand_HelpText" xml:space="preserve">
+    <value>DSC v3 资源命令</value>
+  </data>
+  <data name="DscGet_HelpText" xml:space="preserve">
+    <value>获取资源状态</value>
+  </data>
+  <data name="DscSet_HelpText" xml:space="preserve">
+    <value>设置资源状态</value>
+  </data>
+  <data name="DscTest_HelpText" xml:space="preserve">
+    <value>测试资源状态</value>
+  </data>
+  <data name="DscExport_HelpText" xml:space="preserve">
+    <value>获取所有状态实例</value>
+  </data>
+  <data name="DscSchema_HelpText" xml:space="preserve">
+    <value>资源的输出架构</value>
+  </data>
+  <data name="DscResourceName_HelpText" xml:space="preserve">
+    <value>要管理的 DSC 资源的名称</value>
+  </data>
+  <data name="DscInput_HelpText" xml:space="preserve">
+    <value>DSC 资源的输入</value>
+  </data>
+  <data name="DscInputRequired_Message" xml:space="preserve">
+    <value>{0} DSC作的输入是必需的</value>
+    <comment>{Locked="{0}"} {0} is replaced by the DSC operation name</comment>
+  </data>
+  <data name="DscResourceNameNotFound_Message" xml:space="preserve">
+    <value>找不到 DSC 资源： {0}。有效资源： {1}</value>
+    <comment>{Locked="{0}", "{1}"} {0} is replaced by the DSC resource name, {1} is replaced by the list of valid resources</comment>
+  </data>
+  <data name="DscResourceOperationNotSpecified_Message" xml:space="preserve">
+    <value>未指定任何操作。使用 --help 查看可用操作。</value>
+  </data>
+  <data name="DscResourceOperationFailed_Message" xml:space="preserve">
+    <value>DSC 资源操作失败</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionInDesiredState" xml:space="preserve">
+    <value>指示实例是否处于所需状态</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionSettings" xml:space="preserve">
+    <value>设置内容</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionAction" xml:space="preserve">
+    <value>用于应用设置的操作</value>
+  </data>
+  <data name="AuthenticationType_KeywordDescription" xml:space="preserve">
+    <value>要使用的身份验证类型</value>
+  </data>
+  <data name="Resource_KeywordDescription" xml:space="preserve">
+    <value>用于Microsoft Entra ID 身份验证的资源</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_KeywordDescription" xml:space="preserve">
+    <value>Microsoft Entra ID 身份验证所需的信息</value>
+  </data>
+  <data name="Authentication_KeywordDescription" xml:space="preserve">
+    <value>安全专用源的身份验证信息</value>
+  </data>
+  <data name="SkippingManifestValidation_Message" xml:space="preserve">
+    <value>正在跳过清单验证。CLI 只能验证 YAML 格式。提交前手动验证输出。</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" xml:space="preserve">
+    <value>Microsoft Entra ID 身份验证的作用域值</value>
+  </data>
+  <data name="DownloadProtocolNotSupported_Error" xml:space="preserve">
+    <value>下载仅支持 HTTPS URL。使用 “--allow-unsecure-downloads” 选项允许 HTTP URL。</value>
+  </data>
+  <data name="DownloadHttpsOnly_Error" xml:space="preserve">
+    <value>如果没有 "--allow-unsecure-downloads"，则仅支持 HTTPS URL。</value>
+  </data>
+  <data name="AllowUnsecureDownloads_HelpText" xml:space="preserve">
+    <value>允许此操作的不安全下载 (HTTP)。</value>
   </data>
 </root>

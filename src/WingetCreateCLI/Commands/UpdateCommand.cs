@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft. All rights reserved.
+// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license.
 
 namespace Microsoft.WingetCreateCLI.Commands
@@ -12,8 +12,9 @@ namespace Microsoft.WingetCreateCLI.Commands
     using AutoMapper;
     using CommandLine;
     using CommandLine.Text;
+    using Microsoft.Extensions.Logging.Abstractions;
     using Microsoft.WingetCreateCLI.Logging;
-    using Microsoft.WingetCreateCLI.Properties;
+    using Microsoft.WingetCreateCLI.Models.Settings;
     using Microsoft.WingetCreateCLI.Telemetry;
     using Microsoft.WingetCreateCLI.Telemetry.Events;
     using Microsoft.WingetCreateCore;
@@ -25,6 +26,7 @@ namespace Microsoft.WingetCreateCLI.Commands
     using Microsoft.WingetCreateCore.Models.Locale;
     using Microsoft.WingetCreateCore.Models.Version;
     using Sharprompt;
+    using Resources = Microsoft.WingetCreateCLI.Properties.Resources;
 
     /// <summary>
     /// Command for updating the elements of an existing or local manifest.
@@ -42,8 +44,8 @@ namespace Microsoft.WingetCreateCLI.Commands
             {
                 yield return new Example(Resources.Example_UpdateCommand_SearchAndUpdateVersionAndInstallerURL, new UpdateCommand { Id = "<PackageIdentifier>", InstallerUrls = new string[] { "<InstallerUrl1>", "<InstallerUrl2>" }, Version = "<Version>" });
                 yield return new Example(Resources.Example_UpdateCommand_SaveAndPublish, new UpdateCommand { Id = "<PackageIdentifier>", Version = "<Version>", OutputDir = "<OutputDirectory>", GitHubToken = "<GitHubPersonalAccessToken>" });
-                yield return new Example(Resources.Example_UpdateCommand_OverrideArchitecture, new UpdateCommand { Id = "<PackageIdentifier>", InstallerUrls = new string[] { "<InstallerUrl1>|<InstallerArchitecture>" }, Version = "<Version>" });
-                yield return new Example(Resources.Example_UpdateCommand_OverrideScope, new UpdateCommand { Id = "<PackageIdentifier>", InstallerUrls = new string[] { "<InstallerUrl1>|<InstallerScope>" }, Version = "<Version>" });
+                yield return new Example(Resources.Example_UpdateCommand_OverrideArchitecture, new UpdateCommand { Id = "<PackageIdentifier>", InstallerUrls = new string[] { "'<InstallerUrl1>|<InstallerArchitecture>'" }, Version = "<Version>" });
+                yield return new Example(Resources.Example_UpdateCommand_OverrideScope, new UpdateCommand { Id = "<PackageIdentifier>", InstallerUrls = new string[] { "'<InstallerUrl1>|<InstallerScope>'" }, Version = "<Version>" });
                 yield return new Example(Resources.Example_UpdateCommand_SubmitToGitHub, new UpdateCommand { Id = "<PackageIdentifier>", Version = "<Version>", InstallerUrls = new string[] { "<InstallerUrl1>", "<InstallerUrl2>" }, SubmitToGitHub = true, GitHubToken = "<GitHubPersonalAccessToken>" });
             }
         }
@@ -67,6 +69,24 @@ namespace Microsoft.WingetCreateCLI.Commands
         public string Version { get; set; }
 
         /// <summary>
+        /// Gets or sets the new value used to update the display version field in the manifest.
+        /// </summary>
+        [Option('d', "display-version", Required = false, HelpText = "DisplayVersion_HelpText", ResourceType = typeof(Resources))]
+        public string DisplayVersion { get; set; }
+
+        /// <summary>
+        /// Gets or sets the release notes URL for the manifest.
+        /// </summary>
+        [Option("release-notes-url", Required = false, HelpText = "ReleaseNotesUrl_HelpText", ResourceType = typeof(Resources))]
+        public string ReleaseNotesUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the release date for the manifest.
+        /// </summary>
+        [Option("release-date", Required = false, HelpText = "ReleaseDate_HelpText", ResourceType = typeof(Resources))]
+        public DateTimeOffset? ReleaseDate { get; set; }
+
+        /// <summary>
         /// Gets or sets the outputPath where the generated manifest file should be saved to.
         /// </summary>
         [Option('o', "out", Required = false, HelpText = "OutputDirectory_HelpText", ResourceType = typeof(Resources))]
@@ -79,7 +99,7 @@ namespace Microsoft.WingetCreateCLI.Commands
         public override string PRTitle { get => base.PRTitle; set => base.PRTitle = value; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not the updated manifest should be submitted to Github.
+        /// Gets or sets a value indicating whether or not the updated manifest should be submitted to GitHub.
         /// </summary>
         [Option('s', "submit", Required = false, HelpText = "SubmitToWinget_HelpText", ResourceType = typeof(Resources))]
         public bool SubmitToGitHub { get; set; }
@@ -97,10 +117,28 @@ namespace Microsoft.WingetCreateCLI.Commands
         public bool Interactive { get; set; }
 
         /// <summary>
+        /// Gets or sets the format of the output manifest files.
+        /// </summary>
+        [Option('f', "format", Required = false, HelpText = "ManifestFormat_HelpText", ResourceType = typeof(Resources))]
+        public override ManifestFormat Format { get => base.Format; set => base.Format = value; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to allow unsecure downloads.
+        /// </summary>
+        [Option("allow-unsecure-downloads", Required = false, HelpText = "AllowUnsecureDownloads_HelpText", ResourceType = typeof(Resources))]
+        public bool AllowUnsecureDownloads { get; set; }
+
+        /// <summary>
         /// Gets or sets the GitHub token used to submit a pull request on behalf of the user.
         /// </summary>
         [Option('t', "token", Required = false, HelpText = "GitHubToken_HelpText", ResourceType = typeof(Resources))]
         public override string GitHubToken { get => base.GitHubToken; set => base.GitHubToken = value; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the PR should be opened automatically in the browser.
+        /// </summary>
+        [Option('n', "no-open", Required = false, HelpText = "NoOpenPRInBrowser_HelpText", ResourceType = typeof(Resources))]
+        public bool NoOpenPRInBrowser { get => !this.OpenPRInBrowser; set => this.OpenPRInBrowser = !value; }
 
         /// <summary>
         /// Gets or sets the new value(s) used to update the manifest installer elements.
@@ -138,6 +176,30 @@ namespace Microsoft.WingetCreateCLI.Commands
                     return false;
                 }
 
+                bool submitFlagMissing = !this.SubmitToGitHub && (
+                    !string.IsNullOrEmpty(this.PRTitle) ||
+                    this.Replace ||
+                    this.NoOpenPRInBrowser);
+
+                if (!string.IsNullOrEmpty(this.ReleaseNotesUrl))
+                {
+                    Uri uriResult;
+                    bool isValid = Uri.TryCreate(this.ReleaseNotesUrl, UriKind.Absolute, out uriResult) &&
+                        (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
+
+                    if (!isValid)
+                    {
+                        Logger.ErrorLocalized(nameof(Resources.SentenceBadFormatConversionErrorOption), nameof(this.ReleaseNotesUrl));
+                        return false;
+                    }
+                }
+
+                if (submitFlagMissing)
+                {
+                    Logger.WarnLocalized(nameof(Resources.SubmitFlagMissing_Warning));
+                    Console.WriteLine();
+                }
+
                 Logger.DebugLocalized(nameof(Resources.RetrievingManifest_Message), this.Id);
 
                 string exactId;
@@ -172,7 +234,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                     }
                     catch (Octokit.NotFoundException)
                     {
-                        Logger.ErrorLocalized(nameof(Resources.VersionDoesNotExist_Error), this.Version, this.Id);
+                        Logger.ErrorLocalized(nameof(Resources.VersionDoesNotExist_Error), this.ReplaceVersion, this.Id);
                         return false;
                     }
                 }
@@ -217,7 +279,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                 return false;
             }
 
-            RemoveEmptyStringFieldsInManifests(updatedManifests);
+            RemoveEmptyStringAndListFieldsInManifests(updatedManifests);
             ShiftInstallerFieldsToRootLevel(updatedManifests.InstallerManifest);
             DisplayManifestPreview(updatedManifests);
 
@@ -226,9 +288,11 @@ namespace Microsoft.WingetCreateCLI.Commands
                 this.OutputDir = Directory.GetCurrentDirectory();
             }
 
-            string manifestDirectoryPath = SaveManifestDirToLocalPath(updatedManifests, this.OutputDir);
+            // TODO: Font root support.
+            // See issue: See issue https://github.com/microsoft/winget-create/issues/647
+            string manifestDirectoryPath = SaveManifestDirToLocalPath(updatedManifests, Constants.WingetManifestRoot, this.OutputDir);
 
-            if (ValidateManifest(manifestDirectoryPath))
+            if (ValidateManifest(manifestDirectoryPath, this.Format))
             {
                 if (this.SubmitToGitHub)
                 {
@@ -253,12 +317,15 @@ namespace Microsoft.WingetCreateCLI.Commands
                         }
                     }
 
+                    // TODO: Font root support.
+                    // See issue: See issue https://github.com/microsoft/winget-create/issues/647
                     return await this.LoadGitHubClient(true)
                         ? (commandEvent.IsSuccessful = await this.GitHubSubmitManifests(
                             updatedManifests,
                             this.GetPRTitle(updatedManifests, originalManifests),
                             this.Replace,
-                            this.ReplaceVersion))
+                            this.ReplaceVersion,
+                            Constants.WingetManifestRoot))
                         : false;
                 }
 
@@ -285,16 +352,57 @@ namespace Microsoft.WingetCreateCLI.Commands
                 this.InstallerUrls = installerManifest.Installers.Select(i => i.InstallerUrl).Distinct().ToArray();
             }
 
-            // Generate list of InstallerUpdate objects and parse out any specified architecture or scope overrides.
-            List<InstallerMetadata> installerMetadataList = this.ParseInstallerUrlsForOverrides(this.InstallerUrls.Select(i => i.Trim()).ToList());
+            // Generate list of InstallerUpdate objects and parse out any specified installer URL arguments.
+            List<InstallerMetadata> installerMetadataList = this.ParseInstallerUrlsForArguments(this.InstallerUrls.Select(i => i.Trim()).ToList());
 
-            // If the installer update list is null there was an issue when parsing for architecture or scope override.
+            // If the installer update list is null there was an issue when parsing for additional installer arguments.
             if (installerMetadataList == null)
             {
                 return null;
             }
 
-            // Reassign list with parsed installer URLs without architecture or scope overrides.
+            if (!string.IsNullOrEmpty(this.DisplayVersion))
+            {
+                // Use --display-version value if version was not provided as an argument.
+                foreach (InstallerMetadata installerUpdate in installerMetadataList)
+                {
+                    if (string.IsNullOrEmpty(installerUpdate.DisplayVersion))
+                    {
+                        installerUpdate.DisplayVersion = this.DisplayVersion;
+                    }
+                }
+            }
+
+            var originalAppsAndFeaturesEntries = installerManifest.Installers
+                .Where(i => i.AppsAndFeaturesEntries != null)
+                .SelectMany(i => i.AppsAndFeaturesEntries);
+
+            int originalDisplayVersionCount = originalAppsAndFeaturesEntries
+                .Count(entry => entry.DisplayVersion != null);
+
+            int newDisplayVersionCount = installerMetadataList
+                .Count(entry => entry.DisplayVersion != null);
+
+            if (newDisplayVersionCount < originalDisplayVersionCount)
+            {
+                Logger.WarnLocalized(nameof(Resources.UnchangedDisplayVersion_Warning));
+            }
+
+            // Check if any single installer has multiple display versions in the original manifest.
+            bool installerHasMultipleDisplayVersions = originalAppsAndFeaturesEntries
+                .Where(entry => entry.DisplayVersion != null)
+                .GroupBy(entry => entry.DisplayVersion)
+                .Any(group => group.Count() > 1);
+
+            // It is possible for a single installer to have multiple ARP entries having multiple display versions,
+            // but currently, we only take the primary ARP entry in the community repository. If such a case is detected,
+            // user will have to manually update the manifest.
+            if (installerHasMultipleDisplayVersions)
+            {
+                Logger.WarnLocalized(nameof(Resources.InstallerWithMultipleDisplayVersions_Warning));
+            }
+
+            // Reassign list with parsed installer URLs without installer URL arguments
             this.InstallerUrls = installerMetadataList.Select(x => x.InstallerUrl).ToList();
 
             foreach (var installerUpdate in installerMetadataList)
@@ -319,7 +427,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             foreach (var installerUpdate in installerMetadataList)
             {
-                string packageFile = await DownloadPackageFile(installerUpdate.InstallerUrl);
+                string packageFile = await DownloadPackageFile(installerUpdate.InstallerUrl, this.AllowUnsecureDownloads);
                 if (string.IsNullOrEmpty(packageFile))
                 {
                     return null;
@@ -378,6 +486,24 @@ namespace Microsoft.WingetCreateCLI.Commands
                 PackageParser.UpdateInstallerNodesAsync(installerMetadataList, installerManifest);
                 DisplayArchitectureWarnings(installerMetadataList);
                 ResetVersionSpecificFields(manifests);
+                try
+                {
+                    if (this.GitHubClient != null)
+                    {
+                        bool populated = await this.GitHubClient.PopulateGitHubMetadata(manifests, this.Format.ToString());
+                        if (populated)
+                        {
+                            Logger.InfoLocalized(nameof(Resources.PopulatedGitHubMetadata_Message));
+                        }
+                    }
+                }
+                catch (Octokit.ApiException)
+                {
+                    // Print a warning, but continue with the update.
+                    Logger.ErrorLocalized(nameof(Resources.CouldNotPopulateGitHubMetadata_Warning));
+                }
+
+                this.AddVersionSpecificMetadata(manifests);
                 ShiftInstallerFieldsToRootLevel(manifests.InstallerManifest);
             }
             catch (InvalidOperationException)
@@ -385,7 +511,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                 Logger.ErrorLocalized(nameof(Resources.InstallerCountMustMatch_Error));
                 return null;
             }
-            catch (IOException iOException) when (iOException.HResult == -2147024671)
+            catch (IOException ioException) when (ioException.HResult == -2147024671)
             {
                 Logger.ErrorLocalized(nameof(Resources.DefenderVirus_ErrorMessage));
                 return null;
@@ -452,13 +578,6 @@ namespace Microsoft.WingetCreateCLI.Commands
                 UpdatePropertyForLocaleManifests(nameof(LocaleManifest.PackageVersion), this.Version, localeManifests);
             }
 
-            // TODO: Move relevant metadata from root node to installer node.
-            if (installerManifest.InstallerType != null)
-            {
-                installerManifest.Installers.ForEach(i => i.InstallerType = installerManifest.InstallerType);
-                installerManifest.InstallerType = null;
-            }
-
             return manifests;
         }
 
@@ -496,30 +615,39 @@ namespace Microsoft.WingetCreateCLI.Commands
         private static Manifests ConvertSingletonToMultifileManifest(WingetCreateCore.Models.Singleton.SingletonManifest singletonManifest)
         {
             // Create automapping configuration
-            var config = new MapperConfiguration(cfg =>
-            {
-                cfg.AllowNullCollections = true;
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, VersionManifest>()
-                    .ForMember(dest => dest.DefaultLocale, opt => opt.MapFrom(src => src.PackageLocale))
-                    .ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, DefaultLocaleManifest>().ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, InstallerManifest>()
-                    .ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Dependencies, WingetCreateCore.Models.Installer.Dependencies>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Installer, WingetCreateCore.Models.Installer.Installer>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.InstallerSwitches, WingetCreateCore.Models.Installer.InstallerSwitches>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.AppsAndFeaturesEntry, WingetCreateCore.Models.Installer.AppsAndFeaturesEntry>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.ExpectedReturnCode, WingetCreateCore.Models.Installer.ExpectedReturnCode>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.PackageDependencies, WingetCreateCore.Models.Installer.PackageDependencies>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Markets, WingetCreateCore.Models.Installer.Markets>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Markets2, WingetCreateCore.Models.Installer.Markets2>(); // Markets2 is not used, but is required to satisfy mapping configuration.
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Agreement, WingetCreateCore.Models.DefaultLocale.Agreement>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Documentation, WingetCreateCore.Models.DefaultLocale.Documentation>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.NestedInstallerFile, WingetCreateCore.Models.Installer.NestedInstallerFile>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Files, WingetCreateCore.Models.Installer.Files>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.InstallationMetadata, WingetCreateCore.Models.Installer.InstallationMetadata>();
-                cfg.CreateMap<WingetCreateCore.Models.Singleton.Icon, WingetCreateCore.Models.DefaultLocale.Icon>();
-            });
+            var config = new MapperConfiguration(
+                cfg =>
+                {
+                    cfg.AllowNullCollections = true;
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, VersionManifest>()
+                        .ForMember(dest => dest.DefaultLocale, opt => opt.MapFrom(src => src.PackageLocale))
+                        .ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, DefaultLocaleManifest>().ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.SingletonManifest, InstallerManifest>()
+                        .ForMember(dest => dest.ManifestVersion, opt => opt.Ignore());
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Dependencies, WingetCreateCore.Models.Installer.Dependencies>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Installer, WingetCreateCore.Models.Installer.Installer>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.InstallerSwitches, WingetCreateCore.Models.Installer.InstallerSwitches>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.AppsAndFeaturesEntry, WingetCreateCore.Models.Installer.AppsAndFeaturesEntry>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.ExpectedReturnCode, WingetCreateCore.Models.Installer.ExpectedReturnCode>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.PackageDependencies, WingetCreateCore.Models.Installer.PackageDependencies>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Markets, WingetCreateCore.Models.Installer.Markets>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Markets2, WingetCreateCore.Models.Installer.Markets2>(); // Markets2 is not used, but is required to satisfy mapping configuration.
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Agreement, WingetCreateCore.Models.DefaultLocale.Agreement>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Documentation, WingetCreateCore.Models.DefaultLocale.Documentation>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.NestedInstallerFile, WingetCreateCore.Models.Installer.NestedInstallerFile>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Files, WingetCreateCore.Models.Installer.Files>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.InstallationMetadata, WingetCreateCore.Models.Installer.InstallationMetadata>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Icon, WingetCreateCore.Models.DefaultLocale.Icon>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Authentication, WingetCreateCore.Models.Installer.Authentication>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.MicrosoftEntraIdAuthenticationInfo, WingetCreateCore.Models.Installer.MicrosoftEntraIdAuthenticationInfo>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.DesiredStateConfiguration, WingetCreateCore.Models.Installer.DesiredStateConfiguration>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.PowerShell, WingetCreateCore.Models.Installer.PowerShell>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.DSCv3, WingetCreateCore.Models.Installer.DSCv3>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Resources, WingetCreateCore.Models.Installer.Resources>();
+                    cfg.CreateMap<WingetCreateCore.Models.Singleton.Resources2, WingetCreateCore.Models.Installer.Resources2>();
+                },
+                NullLoggerFactory.Instance);
             var mapper = config.CreateMapper();
 
             Manifests manifests = new Manifests();
@@ -545,23 +673,6 @@ namespace Microsoft.WingetCreateCLI.Commands
         }
 
         /// <summary>
-        /// Ensures that the manifestVersion is consistent across all manifest object models.
-        /// </summary>
-        /// <param name="manifests">Manifests object model.</param>
-        private static void EnsureManifestVersionConsistency(Manifests manifests)
-        {
-            string latestManifestVersion = new VersionManifest().ManifestVersion;
-            manifests.VersionManifest.ManifestVersion = latestManifestVersion;
-            manifests.DefaultLocaleManifest.ManifestVersion = latestManifestVersion;
-            manifests.InstallerManifest.ManifestVersion = latestManifestVersion;
-
-            foreach (var localeManifest in manifests.LocaleManifests)
-            {
-                localeManifest.ManifestVersion = latestManifestVersion;
-            }
-        }
-
-        /// <summary>
         /// Resets the value of version specific fields to null.
         /// </summary>
         /// <param name="manifests">Manifests object model.</param>
@@ -575,9 +686,11 @@ namespace Microsoft.WingetCreateCLI.Commands
             defaultLocaleManifest.ReleaseNotesUrl = null;
 
             installerManifest.ReleaseDateTime = null;
+            installerManifest.ReleaseDate = null;
             foreach (var installer in installerManifest.Installers)
             {
                 installer.ReleaseDateTime = null;
+                installer.ReleaseDate = null;
             }
 
             foreach (LocaleManifest localeManifest in localeManifests)
@@ -603,29 +716,29 @@ namespace Microsoft.WingetCreateCLI.Commands
             return newHashes.Except(oldHashes).Any();
         }
 
-        private static void DisplayManifestsAsMenuSelection(Manifests manifests)
+        private static void DisplayManifestsAsMenuSelection(Manifests manifests, ManifestFormat format)
         {
             Console.Clear();
-            string versionFileName = Manifests.GetFileName(manifests.VersionManifest);
-            string installerFileName = Manifests.GetFileName(manifests.InstallerManifest);
+            string versionFileName = Manifests.GetFileName(manifests.VersionManifest, Extension);
+            string installerFileName = Manifests.GetFileName(manifests.InstallerManifest, Extension);
             string versionManifestMenuItem = $"{manifests.VersionManifest.ManifestType.ToUpper()}: " + versionFileName;
             string installerManifestMenuItem = $"{manifests.InstallerManifest.ManifestType.ToUpper()}: " + installerFileName;
 
             while (true)
             {
                 // Need to update locale manifest file name each time as PackageLocale can change
-                string defaultLocaleMenuItem = $"{manifests.DefaultLocaleManifest.ManifestType.ToUpper()}: " + Manifests.GetFileName(manifests.DefaultLocaleManifest);
+                string defaultLocaleMenuItem = $"{manifests.DefaultLocaleManifest.ManifestType.ToUpper()}: " + Manifests.GetFileName(manifests.DefaultLocaleManifest, Extension);
                 List<string> selectionList = new List<string> { versionManifestMenuItem, installerManifestMenuItem, defaultLocaleMenuItem };
                 Dictionary<string, LocaleManifest> localeManifestMap = new Dictionary<string, LocaleManifest>();
                 foreach (LocaleManifest localeManifest in manifests.LocaleManifests)
                 {
-                    string localeManifestFileName = $"{localeManifest.ManifestType.ToUpper()}: " + Manifests.GetFileName(localeManifest);
+                    string localeManifestFileName = $"{localeManifest.ManifestType.ToUpper()}: " + Manifests.GetFileName(localeManifest, Extension);
                     localeManifestMap.Add(localeManifestFileName, localeManifest);
                     selectionList.Add(localeManifestFileName);
                 }
 
                 selectionList.Add(Resources.Done_MenuItem);
-                ValidateManifestsInTempDir(manifests);
+                ValidateManifestsInTempDir(manifests, format);
                 var selectedItem = Prompt.Select(Resources.SelectManifestToEdit_Message, selectionList);
 
                 if (selectedItem == versionManifestMenuItem)
@@ -638,7 +751,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                 }
                 else if (selectedItem == defaultLocaleMenuItem)
                 {
-                    PromptHelper.PromptPropertiesWithMenu(manifests.DefaultLocaleManifest, Resources.SaveAndExit_MenuItem, Manifests.GetFileName(manifests.DefaultLocaleManifest));
+                    PromptHelper.PromptPropertiesWithMenu(manifests.DefaultLocaleManifest, Resources.SaveAndExit_MenuItem, Manifests.GetFileName(manifests.DefaultLocaleManifest, Extension));
                 }
                 else if (selectedItem == Resources.Done_MenuItem)
                 {
@@ -647,7 +760,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                 else
                 {
                     var selectedLocaleManifest = localeManifestMap[selectedItem];
-                    PromptHelper.PromptPropertiesWithMenu(selectedLocaleManifest, Resources.SaveAndExit_MenuItem, Manifests.GetFileName(selectedLocaleManifest));
+                    PromptHelper.PromptPropertiesWithMenu(selectedLocaleManifest, Resources.SaveAndExit_MenuItem, Manifests.GetFileName(selectedLocaleManifest, Extension));
                 }
             }
         }
@@ -671,6 +784,27 @@ namespace Microsoft.WingetCreateCLI.Commands
             }
 
             return true;
+        }
+
+        private void AddVersionSpecificMetadata(Manifests updatedManifests)
+        {
+            if (this.ReleaseDate != null)
+            {
+                switch (this.Format)
+                {
+                    case ManifestFormat.Yaml:
+                        updatedManifests.InstallerManifest.ReleaseDateTime = this.ReleaseDate.Value.ToString("yyyy-MM-dd");
+                        break;
+                    case ManifestFormat.Json:
+                        updatedManifests.InstallerManifest.ReleaseDate = this.ReleaseDate;
+                        break;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(this.ReleaseNotesUrl))
+            {
+                updatedManifests.DefaultLocaleManifest.ReleaseNotesUrl = this.ReleaseNotesUrl;
+            }
         }
 
         private string ObtainMatchingRelativeFilePath(string oldRelativeFilePath, string directory, string archiveName)
@@ -722,12 +856,15 @@ namespace Microsoft.WingetCreateCLI.Commands
         }
 
         /// <summary>
-        /// Parses the installer urls for any architecture or scope overrides.
+        /// Parses the installer urls for any additional arguments.
         /// </summary>
-        /// <param name="installerUrlsToBeParsed">List of installer URLs to be parsed for architecture overrides.</param>
+        /// <param name="installerUrlsToBeParsed">List of installer URLs to be parsed for additional arguments.</param>
         /// <returns>List of <see cref="InstallerMetadata"/> helper objects used for updating the installers.</returns>
-        private List<InstallerMetadata> ParseInstallerUrlsForOverrides(List<string> installerUrlsToBeParsed)
+        private List<InstallerMetadata> ParseInstallerUrlsForArguments(List<string> installerUrlsToBeParsed)
         {
+            // There can be at most 4 elements at one time (installerUrl|archOverride|scopeOverride|displayVersion)
+            const int MaxUrlArgumentLimit = 4;
+
             List<InstallerMetadata> installerMetadataList = new List<InstallerMetadata>();
             foreach (string item in installerUrlsToBeParsed)
             {
@@ -735,26 +872,26 @@ namespace Microsoft.WingetCreateCLI.Commands
 
                 if (item.Contains('|'))
                 {
-                    // '|' character indicates that an architecture override can be parsed from the installer.
-                    string[] installerUrlOverride = item.Split('|');
+                    // '|' character indicates that user is providing additional arguments for the installer URL.
+                    string[] installerUrlArguments = item.Split('|');
 
-                    // There can be at most 3 elements at one time (installerUrl|archOverride|scopeOverride)
-                    if (installerUrlOverride.Length > 3)
+                    if (installerUrlArguments.Length > MaxUrlArgumentLimit)
                     {
-                        Logger.ErrorLocalized(nameof(Resources.OverrideLimitExceeded_Error), item);
+                        Logger.ErrorLocalized(nameof(Resources.ArgumentLimitExceeded_Error), item);
                         return null;
                     }
 
-                    installerMetadata.InstallerUrl = installerUrlOverride[0];
+                    installerMetadata.InstallerUrl = installerUrlArguments[0];
 
                     bool archOverridePresent = false;
                     bool scopeOverridePresent = false;
+                    bool displayVersionPresent = false;
 
-                    for (int i = 1; i < installerUrlOverride.Length; i++)
+                    for (int i = 1; i < installerUrlArguments.Length; i++)
                     {
-                        string overrideString = installerUrlOverride[i];
-                        Architecture? overrideArch = overrideString.ToEnumOrDefault<Architecture>();
-                        Scope? overrideScope = overrideString.ToEnumOrDefault<Scope>();
+                        string argumentString = installerUrlArguments[i];
+                        Architecture? overrideArch = argumentString.ToEnumOrDefault<Architecture>();
+                        Scope? overrideScope = argumentString.ToEnumOrDefault<Scope>();
 
                         if (overrideArch.HasValue)
                         {
@@ -782,9 +919,16 @@ namespace Microsoft.WingetCreateCLI.Commands
                                 installerMetadata.OverrideScope = overrideScope.Value;
                             }
                         }
+
+                        // If value is not a convertible enum, it is assumed to be a display version.
+                        else if (!string.IsNullOrEmpty(argumentString) && !displayVersionPresent)
+                        {
+                            displayVersionPresent = true;
+                            installerMetadata.DisplayVersion = argumentString;
+                        }
                         else
                         {
-                            Logger.ErrorLocalized(nameof(Resources.UnableToParseOverride_Error), overrideString);
+                            Logger.ErrorLocalized(nameof(Resources.UnableToParseArgument_Error), argumentString);
                             return null;
                         }
                     }
@@ -821,14 +965,33 @@ namespace Microsoft.WingetCreateCLI.Commands
                 manifests.InstallerManifest.Installers = originalManifest.CloneInstallers();
                 await this.UpdateInstallersInteractively(manifests.InstallerManifest.Installers);
                 ShiftInstallerFieldsToRootLevel(manifests.InstallerManifest);
+                ResetVersionSpecificFields(manifests);
+                try
+                {
+                    if (this.GitHubClient != null)
+                    {
+                        bool populated = await this.GitHubClient.PopulateGitHubMetadata(manifests, this.Format.ToString());
+                        if (populated)
+                        {
+                            Logger.InfoLocalized(nameof(Resources.PopulatedGitHubMetadata_Message));
+                        }
+                    }
+                }
+                catch (Octokit.ApiException)
+                {
+                    // Print a warning, but continue with the update.
+                    Logger.ErrorLocalized(nameof(Resources.CouldNotPopulateGitHubMetadata_Warning));
+                }
+
+                this.AddVersionSpecificMetadata(manifests);
                 DisplayManifestPreview(manifests);
-                ValidateManifestsInTempDir(manifests);
+                ValidateManifestsInTempDir(manifests, this.Format);
             }
             while (Prompt.Confirm(Resources.DiscardUpdateAndStartOver_Message));
 
             if (Prompt.Confirm(Resources.EditManifests_Message))
             {
-                DisplayManifestsAsMenuSelection(manifests);
+                DisplayManifestsAsMenuSelection(manifests, this.Format);
             }
 
             if (!this.SubmitToGitHub)
@@ -869,8 +1032,10 @@ namespace Microsoft.WingetCreateCLI.Commands
 
             while (true)
             {
-                string url = Prompt.Input<string>(Resources.NewInstallerUrl_Message, null, new[] { FieldValidation.ValidateProperty(newInstaller, nameof(Installer.InstallerUrl)) }).Trim();
-                string packageFile = await DownloadPackageFile(url);
+                string url = Prompt.Input<string>(Resources.NewInstallerUrl_Message, null, null, new[] { FieldValidation.ValidateProperty(newInstaller, nameof(Installer.InstallerUrl)) });
+
+                string packageFile = await DownloadPackageFile(url, this.AllowUnsecureDownloads);
+                string archivePath = null;
 
                 if (string.IsNullOrEmpty(packageFile))
                 {
@@ -879,6 +1044,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
                 if (packageFile.IsZipFile())
                 {
+                    archivePath = packageFile;
                     string extractDirectory = ExtractArchiveAndRetrieveDirectoryPath(packageFile);
                     bool isRelativePathNull = false;
 
@@ -901,7 +1067,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                     packageFile = Path.Combine(extractDirectory, installer.NestedInstallerFiles.First().RelativeFilePath);
                 }
 
-                if (!PackageParser.ParsePackageAndUpdateInstallerNode(installer, packageFile, url))
+                if (!PackageParser.ParsePackageAndUpdateInstallerNode(installer, packageFile, url, archivePath))
                 {
                     Logger.ErrorLocalized(nameof(Resources.PackageParsing_Error), url);
                     Console.WriteLine();

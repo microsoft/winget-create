@@ -237,7 +237,9 @@
     <value>GitHub login failed.</value>
   </data>
   <data name="GitHubToken_HelpText" xml:space="preserve">
-    <value>GitHub personal access token used for direct submission to the Windows Package Manager repo. If no token is provided, tool will prompt for GitHub login credentials.</value>
+    <value>GitHub personal access token used for direct submission to the Windows Package Manager repo. If no token is provided, tool will prompt for GitHub login credentials.
+
+Warning: Using this argument may result in the token being logged. Consider an alternative approach https://aka.ms/winget-create-token.</value>
   </data>
   <data name="Heading" xml:space="preserve">
     <value>Windows Package Manager Manifest Creator v{0}</value>
@@ -312,11 +314,11 @@
   <data name="Name_KeywordDescription" xml:space="preserve">
     <value>The package name |e.g. Visual Studio|</value>
   </data>
-  <data name="NewCommand_Description" xml:space="preserve">
+  <data name="NewCommand_PrePrompt_Header" xml:space="preserve">
     <value>Press ENTER to submit the value for each question including accepting the (default) value.</value>
   </data>
   <data name="NewCommand_Header" xml:space="preserve">
-    <value>This tool will walk you through a series of questions to help you create your package manifest.</value>
+    <value>This command will walk you through a series of questions to help you create your package manifest.</value>
   </data>
   <data name="NewCommand_HelpText" xml:space="preserve">
     <value>Launches a series of questions to help generate a new manifest</value>
@@ -325,13 +327,13 @@
     <value>Please check if the provided package arguments are correct.</value>
   </data>
   <data name="OutputDirectory_HelpText" xml:space="preserve">
-    <value>Output directory where the newly created manifests will be saved locally</value>
+    <value>The output directory to store the generated manifests locally.</value>
   </data>
   <data name="PackageFamilyName_KeywordDescription" xml:space="preserve">
     <value>The MSIX installer package family name</value>
   </data>
   <data name="PackageLocale_KeywordDescription" xml:space="preserve">
-    <value>The package meta-data locale</value>
+    <value>The package meta-data locale |e.g. en-US|</value>
   </data>
   <data name="PackageUrl_KeywordDescription" xml:space="preserve">
     <value>The package home page</value>
@@ -540,7 +542,8 @@
     <value>More help can be found at: https://aka.ms/winget-create</value>
   </data>
   <data name="PrivacyStatement_HelpText" xml:space="preserve">
-    <value>Privacy statement: https://aka.ms/privacy</value>
+    <value>Privacy statement: {0}</value>
+    <comment>{0} - represents the privacy statement url</comment>
   </data>
   <data name="HttpResponseUnsuccessful_Error" xml:space="preserve">
     <value>HTTP response was unsuccessful. Status code: {0}</value>
@@ -652,8 +655,11 @@
   <data name="InvalidGitHubToken_Message" xml:space="preserve">
     <value>Token was invalid. Please generate a new GitHub token and try again.</value>
   </data>
+  <data name="GitHubTokenWarning_Message" xml:space="preserve">
+    <value>Warning: Using the --token argument may result in the token being logged. Consider an alternative approach https://aka.ms/winget-create-token.</value>
+  </data>
   <data name="RateLimitExceeded_Message" xml:space="preserve">
-    <value>GitHub api rate limit exceeded. To extend your rate limit, provide your GitHub token with the '-t' flag or store one using the 'token --store' command.</value>
+    <value>GitHub API rate limit exceeded. To extend your rate limit, provide your GitHub token with the '-t' flag or store one using the 'token --store' command.</value>
     <comment>'-t' refers to a command line switch argument
 'token --store' refers to a command line argument</comment>
   </data>
@@ -691,15 +697,12 @@
   <data name="MultipleMatchedInstaller_Error" xml:space="preserve">
     <value>Multiple matches found for {0} {1} installer detected from the url: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type
-
 {2} - will be replaced with the installer</comment>
   </data>
   <data name="UnmatchedInstaller_Error" xml:space="preserve">
     <value>No matches found for {0} {1} installer detected from url: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type 
 {2} - will be replaced with the installer</comment>
   </data>
@@ -805,9 +808,9 @@
   <data name="MultipleArchitectureOverride_Error" xml:space="preserve">
     <value>Multiple architectures detected. Only one architecture can be specified for an override.</value>
   </data>
-  <data name="UnableToParseOverride_Error" xml:space="preserve">
-    <value>Unable to parse the specified override {0}.</value>
-    <comment>{0} - represents the override string that failed to parse.</comment>
+  <data name="UnableToParseArgument_Error" xml:space="preserve">
+    <value>Unable to parse the specified argument {0}.</value>
+    <comment>{0} - represents the url argument that failed to parse.</comment>
   </data>
   <data name="Example_UpdateCommand_OverrideArchitecture" xml:space="preserve">
     <value>Override the architecture of an installer</value>
@@ -961,7 +964,7 @@
   <data name="NestedInstallerParsing_HelpText" xml:space="preserve">
     <value>Parsing nested installer '{0}' from {1}</value>
     <comment>{0} - will be replaced with RelativeFilePath of the nested installer
-    {1} - will be replaced by the InstallerUrl</comment>
+{1} - will be replaced by the InstallerUrl</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Error" xml:space="preserve">
     <value>Nested installer not found in zip archive: {0}. Please use the interactive mode to update this package.</value>
@@ -997,8 +1000,8 @@
   <data name="MultipleScopeOverride_Error" xml:space="preserve">
     <value>Multiple scopes detected. Only one scope can be specified for an override.</value>
   </data>
-  <data name="OverrideLimitExceeded_Error" xml:space="preserve">
-    <value>Too many overrides specified for the following installer URL: {0}</value>
+  <data name="ArgumentLimitExceeded_Error" xml:space="preserve">
+    <value>Too many arguments specified for the following installer URL: {0}</value>
     <comment>{0} - represents the installer URL argument that the user is providing. The installer URL can be modified by appending '|scope|architecture' to override the detected values for that particular installer.</comment>
   </data>
   <data name="OverridingScope_Warning" xml:space="preserve">
@@ -1033,13 +1036,11 @@
   <data name="MultipleMatchingNestedInstallersFound_Error" xml:space="preserve">
     <value>Multiple matches found for "{0}" from {1}. Please use the interactive mode to update this package.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="MultipleMatchingNestedInstallersFound_Warning" xml:space="preserve">
     <value>Multiple matches found for "{0}" from {1}.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Warning" xml:space="preserve">
@@ -1105,9 +1106,7 @@
   <data name="VersionDoesNotExist_Error" xml:space="preserve">
     <value>Version {0} does not exist for {1} in the Windows Package Manager repository.</value>
     <comment>{0} - will be replaced with the package version
-
-{1} - will be replaced with the package ID
-</comment>
+{1} - will be replaced with the package ID</comment>
   </data>
   <data name="ReplaceVersion_HelpText" xml:space="preserve">
     <value>Optional. Package version used in conjunction with the replace argument to replace an older version of the manifest from the Windows Package Manager repo.</value>
@@ -1120,5 +1119,392 @@
   </data>
   <data name="AutoReplacingPreviousVersion_Message" xml:space="preserve">
     <value>Vanity URL detected. The submission will automatically replace the previous version.</value>
+  </data>
+  <data name="SentenceBadFormatConversionErrorOption" xml:space="preserve">
+    <value>Option '{0}' is defined with a bad format.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceBadFormatConversionErrorValue" xml:space="preserve">
+    <value>A value not bound to option name is defined with a bad format.</value>
+  </data>
+  <data name="SentenceBadFormatTokenError" xml:space="preserve">
+    <value>Token '{0}' is not recognized.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line token</comment>
+  </data>
+  <data name="SentenceBadVerbSelectedError" xml:space="preserve">
+    <value>Verb '{0}' is not recognized.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line verb</comment>
+  </data>
+  <data name="SentenceErrorsHeadingText" xml:space="preserve">
+    <value>ERROR(S):</value>
+  </data>
+  <data name="SentenceHelpCommandTextOption" xml:space="preserve">
+    <value>Display this help screen.</value>
+  </data>
+  <data name="SentenceHelpCommandTextVerb" xml:space="preserve">
+    <value>Display more information on a specific command.</value>
+  </data>
+  <data name="SentenceMissingRequiredOptionError" xml:space="preserve">
+    <value>Required option '{0}' is missing.</value>
+    <comment>{0} - will be replaced with the required command-line option</comment>
+  </data>
+  <data name="SentenceMissingValueOptionError" xml:space="preserve">
+    <value>Option '{0}' has no value.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceMutuallyExclusiveSetErrors" xml:space="preserve">
+    <value>Options: {0} are not compatible with {1}.</value>
+    <comment>{0} - will be replaced with one or more provided command-line option(s)
+{1} - will be replaced with one or more provided command-line option(s)</comment>
+  </data>
+  <data name="SentenceNoVerbSelectedError" xml:space="preserve">
+    <value>No verb selected.</value>
+  </data>
+  <data name="SentenceOptionGroupWord" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="SentenceRepeatedOptionError" xml:space="preserve">
+    <value>Option '{0}' is defined multiple times.</value>
+    <comment>{0} - will be replaced with the repeated command-line option</comment>
+  </data>
+  <data name="SentenceRequiredWord" xml:space="preserve">
+    <value>Required.</value>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorOption" xml:space="preserve">
+    <value>A sequence option '{0}' is defined with fewer or more items than required.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorValue" xml:space="preserve">
+    <value>A sequence value not bound to option name is defined with fewer items than required.</value>
+  </data>
+  <data name="SentenceSetValueExceptionError" xml:space="preserve">
+    <value>Error setting value to option '{0}': {1}</value>
+    <comment>{0} - will be replaced with the provided command-line option
+{1} - will be replaced with the provided value for the command-line option</comment>
+  </data>
+  <data name="SentenceUnknownOptionError" xml:space="preserve">
+    <value>Option '{0}' is unknown.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line option</comment>
+  </data>
+  <data name="SentenceUsageHeadingText" xml:space="preserve">
+    <value>USAGE:</value>
+  </data>
+  <data name="SentenceVersionCommandText" xml:space="preserve">
+    <value>Display version information.</value>
+  </data>
+  <data name="SentenceMissingRequiredValueError" xml:space="preserve">
+    <value>A required value not bound to option name is missing.</value>
+  </data>
+  <data name="OperatingSystem_Info" xml:space="preserve">
+    <value>Operating System: {0}</value>
+    <comment>{0} - represents the version of the operating system installed on the user's machine</comment>
+  </data>
+  <data name="Path_Heading" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="SystemArchitecture_Info" xml:space="preserve">
+    <value>System Architecture: {0}</value>
+    <comment>{0} - represents the CPU architecture of the user's machine</comment>
+  </data>
+  <data name="WingetCreateDirectories_Heading" xml:space="preserve">
+    <value>Winget-Create Directories</value>
+  </data>
+  <data name="InstallerCache_Heading" xml:space="preserve">
+    <value>Installer cache</value>
+  </data>
+  <data name="Logs_Heading" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="UserSettings_Heading" xml:space="preserve">
+    <value>User settings</value>
+  </data>
+  <data name="Homepage_Heading" xml:space="preserve">
+    <value>Homepage</value>
+  </data>
+  <data name="InfoCommand_HelpText" xml:space="preserve">
+    <value>Displays general info of the tool</value>
+  </data>
+  <data name="LicenseAgreement_Heading" xml:space="preserve">
+    <value>License Agreement</value>
+  </data>
+  <data name="Links_Heading" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="PrivacyStatement_Heading" xml:space="preserve">
+    <value>Privacy Statement</value>
+  </data>
+  <data name="ThirdPartyNotices_Heading" xml:space="preserve">
+    <value>Third Party Notices</value>
+  </data>
+  <data name="CommandsAvailable_Message" xml:space="preserve">
+    <value>The following commands are available:</value>
+  </data>
+  <data name="GenerateNewLocalePreview_Message" xml:space="preserve">
+    <value>Generating a preview of the created locale(s)....</value>
+  </data>
+  <data name="AddAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>Would you like to add additional locale properties?</value>
+  </data>
+  <data name="CreateAnotherLocale_Message" xml:space="preserve">
+    <value>Would you like to create another locale?</value>
+  </data>
+  <data name="DefaultLocale_MenuItem" xml:space="preserve">
+    <value>Default locale</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForLatestVersion" xml:space="preserve">
+    <value>Add a new locale for the latest version of a package</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForSpecificVersion" xml:space="preserve">
+    <value>Add a new locale for a specific version of a package</value>
+  </data>
+  <data name="Example_NewLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Create a new locale and save the generated manifests to a specified directory</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Update existing locale and save the generated manifests to a specified directory</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForLatestVersion" xml:space="preserve">
+    <value>Update existing locale for the latest version of a package</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForSpecificVersion" xml:space="preserve">
+    <value>Update existing locale for a specific version of a package</value>
+  </data>
+  <data name="GenerateUpdatedLocalePreview_Message" xml:space="preserve">
+    <value>Generating a preview of the updated locale(s)....</value>
+  </data>
+  <data name="InvalidLocale_ErrorMessage" xml:space="preserve">
+    <value>Invalid locale. Enter a valid language tag.</value>
+  </data>
+  <data name="LocaleAlreadyExists_ErrorMessage" xml:space="preserve">
+    <value>Locale manifest matching with input locale "{0}" already exists. Use the update-locale command to update an existing locale manifest.</value>
+    <comment>{0} - represents the input package locale string</comment>
+  </data>
+  <data name="NewLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>The version of the package to add a new locale for.</value>
+  </data>
+  <data name="SelectExistingLocale_Message" xml:space="preserve">
+    <value>Select an existing locale</value>
+  </data>
+  <data name="UpdateAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>Would you like to modify additional locale properties?</value>
+  </data>
+  <data name="UpdateAnotherLocale_Message" xml:space="preserve">
+    <value>Would you like to update another locale?</value>
+  </data>
+  <data name="UpdateLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>The version of the package to update the locale for.</value>
+  </data>
+  <data name="NewLocaleCommand_HelpText" xml:space="preserve">
+    <value>Launches a series of questions to help generate a new locale manifest</value>
+  </data>
+  <data name="ReferenceLocale_HelpText" xml:space="preserve">
+    <value>Existing locale manifest to be used as reference for default values. If not provided, the default locale manifest will be used.</value>
+  </data>
+  <data name="UpdateLocaleCommand_HelpText" xml:space="preserve">
+    <value>Launches a series of questions to help update an existing locale manifest</value>
+  </data>
+  <data name="ReferenceLocaleNotFound_Error" xml:space="preserve">
+    <value>The reference locale does not exist in the manifest.</value>
+  </data>
+  <data name="FieldSetToValue_Message" xml:space="preserve">
+    <value>[{0}] value is: {1}</value>
+    <comment>{0} - represents the name of the manifest field
+{1} - represents the value of the manifest field</comment>
+  </data>
+  <data name="UpdateLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>The package locale to update the manifest for. If not provided, the tool will prompt you a list of existing locales to choose from.</value>
+  </data>
+  <data name="NewLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>The package locale to create a new manifest for. If not provided, the tool will prompt for this value.</value>
+  </data>
+  <data name="LocaleDoesNotExist_Message" xml:space="preserve">
+    <value>Manifest for input locale "{0}" does not exist. Use the new-locale command to generate a new locale manifest.</value>
+    <comment>{0} - represents the package locale string</comment>
+  </data>
+  <data name="SwitchToNewLocaleFlow_Message" xml:space="preserve">
+    <value>Would you like to create the locale manifest instead?</value>
+  </data>
+  <data name="SwitchToUpdateLocaleFlow_Message" xml:space="preserve">
+    <value>Would you like to update the locale manifest instead?</value>
+  </data>
+  <data name="DownloadCommandProhibited_KeywordDescription" xml:space="preserve">
+    <value>Indicates whether the installer is prohibited from being downloaded for offline installation</value>
+  </data>
+  <data name="NewLocaleCommand_Header" xml:space="preserve">
+    <value>This command will walk you through a series of questions to help generate a new locale manifest.</value>
+  </data>
+  <data name="NewLocaleCommand_PrePrompt_Header" xml:space="preserve">
+    <value>Press ENTER to submit the value for each question including accepting the (reference) value from reference locale manifest.</value>
+  </data>
+  <data name="SubmitFlagMissing_Warning" xml:space="preserve">
+    <value>Submit arguments were provided. Did you forget to include the --submit, -s flag?</value>
+    <comment>'--submit, -s' refers to a command line switch argument</comment>
+  </data>
+  <data name="ReplacePackageIdDoesNotExist_Error" xml:space="preserve">
+    <value>Replace operation cannot be performed. Package identifier '{0}' does not exist in the Windows Package Manager repo.</value>
+    <comment>{0} - will be replaced with the ID of the package</comment>
+  </data>
+  <data name="ReplaceVersionEqualsSubmitVersion_ErrorMessage" xml:space="preserve">
+    <value>The replace version cannot be equal to the submit version.</value>
+  </data>
+  <data name="InvalidManifestFormat_ErrorMessage" xml:space="preserve">
+    <value>The provided manifest format is invalid.</value>
+  </data>
+  <data name="ManifestFormat_HelpText" xml:space="preserve">
+    <value>Output format of the manifest. Default is "yaml".</value>
+  </data>
+  <data name="FormatNotSupportedForDefaultRepo_Error" xml:space="preserve">
+    <value>Format not supported. The Windows Package Manager Community repository accepts only "yaml" manifest submissions.</value>
+  </data>
+  <data name="Example_TokenCommand_ClearExistingToken" xml:space="preserve">
+    <value>Clear the cached GitHub token</value>
+  </data>
+  <data name="Example_TokenCommand_StoreNewToken" xml:space="preserve">
+    <value>Store a new GitHub token in your local cache</value>
+  </data>
+  <data name="UnchangedDisplayVersion_Warning" xml:space="preserve">
+    <value>Base manifest contains DisplayVersion that has not been updated. Use --display-version CLI arg or provide the version in the installer URL.</value>
+  </data>
+  <data name="DisplayVersion_HelpText" xml:space="preserve">
+    <value>Version to be used when updating the display version field. Version provided in the installer URL arguments will take precedence over this value.</value>
+  </data>
+  <data name="UsingDisplayVersion_Message" xml:space="preserve">
+    <value>Using display version '{0}' for {1}</value>
+    <comment>{0} - will be replaced with the display version provided in the installer URL
+{1} - will be replaced by the installer URL</comment>
+  </data>
+  <data name="InstallerWithMultipleDisplayVersions_Warning" xml:space="preserve">
+    <value>Single installer with multiple display versions detected. Winget-Create will only update the first DisplayVersion for a given installer.</value>
+  </data>
+  <data name="CouldNotPopulateGitHubMetadata_Warning" xml:space="preserve">
+    <value>Could not populate manifest metadata through GitHub's API.</value>
+  </data>
+  <data name="PopulatedGitHubMetadata_Message" xml:space="preserve">
+    <value>GitHub URL detected. The CLI has automatically filled some manifest fields.</value>
+  </data>
+  <data name="ReleaseDate_HelpText" xml:space="preserve">
+    <value>Date to be used when updating the release date field. Expected format is "YYYY-MM-DD".</value>
+  </data>
+  <data name="ReleaseNotesUrl_HelpText" xml:space="preserve">
+    <value>URL to be used when updating the release notes url field.</value>
+  </data>
+  <data name="RepairBehavior_KeywordDescription" xml:space="preserve">
+    <value>The repair method</value>
+  </data>
+  <data name="Repair_KeywordDescription" xml:space="preserve">
+    <value>The value passed to the installer, ModifyPath ARP command, or uninstaller ARP command for a repair</value>
+  </data>
+  <data name="ArchiveBinariesDependOnPath_KeywordDescription" xml:space="preserve">
+    <value>Indicates whether the install location should be added directly to the PATH environment variable. Only applies to an archive containing portable packages.</value>
+  </data>
+  <data name="ConfirmZippedBinary_Message" xml:space="preserve">
+    <value>Does this executable depend on DLLs or any other files present in the zip archive?</value>
+  </data>
+  <data name="SyncForkFailed_Message" xml:space="preserve">
+    <value>The forked repository could not be synced with the upstream commits. Sync your fork manually and try again.</value>
+  </data>
+  <data name="BranchMergeConflict_Message" xml:space="preserve">
+    <value>The forked repository could not be synced with the upstream commits due to a merge conflict. Resolve conflicts manually and try again.</value>
+  </data>
+  <data name="DscCommand_HelpText" xml:space="preserve">
+    <value>DSC v3 resource commands</value>
+  </data>
+  <data name="DscGet_HelpText" xml:space="preserve">
+    <value>Get the resource state</value>
+  </data>
+  <data name="DscSet_HelpText" xml:space="preserve">
+    <value>Set the resource state</value>
+  </data>
+  <data name="DscTest_HelpText" xml:space="preserve">
+    <value>Test the resource state</value>
+  </data>
+  <data name="DscExport_HelpText" xml:space="preserve">
+    <value>Get all state instances</value>
+  </data>
+  <data name="DscSchema_HelpText" xml:space="preserve">
+    <value>Outputs schema of the resource</value>
+  </data>
+  <data name="DscResourceName_HelpText" xml:space="preserve">
+    <value>The name of the DSC resource to manage</value>
+  </data>
+  <data name="DscInput_HelpText" xml:space="preserve">
+    <value>The input for the DSC resource</value>
+  </data>
+  <data name="DscInputRequired_Message" xml:space="preserve">
+    <value>The input for the {0} DSC operation is required</value>
+    <comment>{Locked="{0}"} {0} is replaced by the DSC operation name</comment>
+  </data>
+  <data name="DscResourceNameNotFound_Message" xml:space="preserve">
+    <value>DSC resource not found: {0}. Valid resources: {1}</value>
+    <comment>{Locked="{0}", "{1}"} {0} is replaced by the DSC resource name, {1} is replaced by the list of valid resources</comment>
+  </data>
+  <data name="DscResourceOperationNotSpecified_Message" xml:space="preserve">
+    <value>No operation specified. Use --help to see available operations.</value>
+  </data>
+  <data name="DscResourceOperationFailed_Message" xml:space="preserve">
+    <value>DSC resource operation failed</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionInDesiredState" xml:space="preserve">
+    <value>Indicates whether an instance is in the desired state</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionSettings" xml:space="preserve">
+    <value>The settings content</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionAction" xml:space="preserve">
+    <value>The action used to apply the settings</value>
+  </data>
+  <data name="AuthenticationType_KeywordDescription" xml:space="preserve">
+    <value>The type of authentication to use</value>
+  </data>
+  <data name="Resource_KeywordDescription" xml:space="preserve">
+    <value>The resource to use for Microsoft Entra Id authentication</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_KeywordDescription" xml:space="preserve">
+    <value>Information required for Microsoft Entra Id authentication</value>
+  </data>
+  <data name="Authentication_KeywordDescription" xml:space="preserve">
+    <value>Authentication information for secured private sources</value>
+  </data>
+  <data name="SkippingManifestValidation_Message" xml:space="preserve">
+    <value>Skipping manifest validation. The CLI can only validate YAML format. Validate output manually before submission.</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" xml:space="preserve">
+    <value>The scope value for Microsoft Entra Id authentication</value>
+  </data>
+  <data name="DownloadProtocolNotSupported_Error" xml:space="preserve">
+    <value>Only HTTPS URLs are supported for downloads. Use the "--allow-unsecure-downloads" option to allow HTTP URLs.</value>
+  </data>
+  <data name="DownloadHttpsOnly_Error" xml:space="preserve">
+    <value>Only HTTPS URLs are supported without "--allow-unsecure-downloads".</value>
+  </data>
+  <data name="AllowUnsecureDownloads_HelpText" xml:space="preserve">
+    <value>Allow unsecure downloads (HTTP) for this operation.</value>
+  </data>
+  <data name="NoOpenPRInBrowser_HelpText" xml:space="preserve">
+    <value>Boolean value that controls whether the pull request should not be open in the browser on submission. Default is false.</value>
+  </data>
+  <data name="MixedInstallerRootTypes_ErrorMessage" xml:space="preserve">
+    <value>Found mixed font and non-font installer types in the manifest. This is not a supported configuration and the manifest should be edited to contain only font or non-font installers before submission.</value>
+  </data>
+  <data name="DesiredStateConfiguration_KeywordDescription" xml:space="preserve">
+    <value>Desired state configuration (DSC) resources related to the package</value>
+  </data>
+  <data name="PowerShell_KeywordDescription" xml:space="preserve">
+    <value>DSC resources contained in PowerShell modules</value>
+  </data>
+  <data name="RepositoryUrl_KeywordDescription" xml:space="preserve">
+    <value>The URL of the repository containing the PowerShell module</value>
+  </data>
+  <data name="ModuleName_KeywordDescription" xml:space="preserve">
+    <value>The name of the PowerShell module containing DSC resources</value>
+  </data>
+  <data name="Resources_KeywordDescription" xml:space="preserve">
+    <value>The DSC resources contained in the module or package</value>
+  </data>
+  <data name="DSCv3_KeywordDescription" xml:space="preserve">
+    <value>DSC resources contained in the package using the DSC v3 specification</value>
+  </data>
+  <data name="Type_KeywordDescription" xml:space="preserve">
+    <value>The fully qualified type of the DSC resource</value>
   </data>
 </root>

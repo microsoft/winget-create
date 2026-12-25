@@ -3,14 +3,21 @@
 
 namespace Microsoft.WingetCreateE2ETests
 {
+    using System;
     using System.IO;
     using System.Threading.Tasks;
     using Microsoft.WingetCreateCLI.Commands;
     using Microsoft.WingetCreateCLI.Logging;
+    using Microsoft.WingetCreateCLI.Models.Settings;
+    using Microsoft.WingetCreateCLI.Properties;
+    using Microsoft.WingetCreateCore;
     using Microsoft.WingetCreateCore.Common;
     using Microsoft.WingetCreateTests;
     using Microsoft.WingetCreateUnitTests;
     using NUnit.Framework;
+    using NUnit.Framework.Legacy;
+    using Octokit;
+    using Polly;
 
     /// <summary>
     /// This class tests the entire end-to-end flow of the tool, from submitting a PR, retrieving the package from the repo
@@ -21,6 +28,7 @@ namespace Microsoft.WingetCreateE2ETests
     {
         private const string PackageVersion = "1.2.3.4";
         private GitHub gitHub;
+        private StringWriter sw;
 
         /// <summary>
         /// One-time function that runs at the beginning of this test class.
@@ -31,6 +39,8 @@ namespace Microsoft.WingetCreateE2ETests
             Logger.Initialize();
             this.gitHub = new GitHub(this.GitHubApiKey, this.WingetPkgsTestRepoOwner, this.WingetPkgsTestRepo);
             TestUtils.InitializeMockDownload();
+            this.sw = new StringWriter();
+            Console.SetOut(this.sw);
         }
 
         /// <summary>
@@ -38,37 +48,57 @@ namespace Microsoft.WingetCreateE2ETests
         /// </summary>
         /// <param name="packageId">The id used for looking up an existing manifest in the repository.</param>
         /// <param name="manifestName">Manifest to convert and submit.</param>
-        /// <param name="installerName">The installar package associated with the manifest.</param>
+        /// <param name="installerName">The installer package associated with the manifest.</param>
+        /// <param name="format">The format of the manifest file.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous test.</returns>
-        [TestCase(TestConstants.TestExePackageIdentifier, TestConstants.TestExeManifest, TestConstants.TestExeInstaller)]
-        [TestCase(TestConstants.TestMsiPackageIdentifier, TestConstants.TestMsiManifest, TestConstants.TestMsiInstaller)]
-        [TestCase(TestConstants.TestMultifileMsixPackageIdentifier, TestConstants.TestMultifileMsixManifestDir, TestConstants.TestMsixInstaller)]
-        [TestCase(TestConstants.TestPortablePackageIdentifier, TestConstants.TestPortableManifest, TestConstants.TestExeInstaller)]
-        [TestCase(TestConstants.TestZipPackageIdentifier, TestConstants.TestZipManifest, TestConstants.TestZipInstaller)]
-        public async Task SubmitAndUpdateInstaller(string packageId, string manifestName, string installerName)
+        // YAML E2E Tests
+        [TestCase(TestConstants.YamlConstants.TestExePackageIdentifier, TestConstants.YamlConstants.TestExeManifest, TestConstants.TestExeInstaller, TestConstants.YamlManifestFormat)]
+        [TestCase(TestConstants.YamlConstants.TestMsiPackageIdentifier, TestConstants.YamlConstants.TestMsiManifest, TestConstants.TestMsiInstaller, TestConstants.YamlManifestFormat)]
+        [TestCase(TestConstants.YamlConstants.TestMultifileMsixPackageIdentifier, TestConstants.YamlConstants.TestMultifileMsixManifestDir, TestConstants.TestMsixInstaller, TestConstants.YamlManifestFormat)]
+        [TestCase(TestConstants.YamlConstants.TestPortablePackageIdentifier, TestConstants.YamlConstants.TestPortableManifest, TestConstants.TestExeInstaller, TestConstants.YamlManifestFormat)]
+        [TestCase(TestConstants.YamlConstants.TestZipPackageIdentifier, TestConstants.YamlConstants.TestZipManifest, TestConstants.TestZipInstaller, TestConstants.YamlManifestFormat)]
+
+        public async Task SubmitAndUpdateInstaller(string packageId, string manifestName, string installerName, ManifestFormat format)
         {
-            await this.RunSubmitAndUpdateFlow(packageId, TestUtils.GetTestFile(manifestName), installerName);
+            await this.RunSubmitAndUpdateFlow(packageId, TestUtils.GetTestFile(manifestName), installerName, format);
         }
 
         /// <summary>
         /// Helper method for running the E2E test flow for the submit and update commands.
         /// </summary>
         /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
-        private async Task RunSubmitAndUpdateFlow(string packageId, string manifestPath, string installerName)
+        private async Task RunSubmitAndUpdateFlow(string packageId, string manifestPath, string installerName, ManifestFormat format)
         {
+            string pullRequestTitle = $"{packageId} {PackageVersion} ({format})";
+            Serialization.SetManifestSerializer(format.ToString());
             SubmitCommand submitCommand = new SubmitCommand
             {
                 GitHubToken = this.GitHubApiKey,
                 WingetRepo = this.WingetPkgsTestRepo,
                 WingetRepoOwner = this.WingetPkgsTestRepoOwner,
                 Path = manifestPath,
-                PRTitle = packageId + ' ' + PackageVersion,
+                PRTitle = pullRequestTitle,
                 SubmitPRToFork = this.SubmitPRToFork,
+                Format = format,
                 OpenPRInBrowser = false,
             };
-            Assert.IsTrue(await submitCommand.Execute(), "Command should have succeeded");
+            ClassicAssert.IsTrue(await submitCommand.Execute(), "Command should have succeeded");
+            this.AssertValidationOutput(format);
+            await this.AssertPRTitle(submitCommand.PullRequestNumber, pullRequestTitle);
 
-            await this.gitHub.MergePullRequest(submitCommand.PullRequestNumber);
+            // Clear output for the next command
+            this.sw.GetStringBuilder().Clear();
+
+            var mergeRetryPolicy = Policy
+                .Handle<PullRequestNotMergeableException>()
+                .WaitAndRetryAsync(3, i => TimeSpan.FromSeconds(i));
+
+            await mergeRetryPolicy.ExecuteAsync(async () =>
+            {
+                // Attempting to merge immediately after creating the PR can throw an exception if the branch
+                // has not completed verification if it can be merged. Wait and retry.
+                await this.gitHub.MergePullRequest(submitCommand.PullRequestNumber);
+            });
 
             TestUtils.SetMockHttpResponseContent(installerName);
             UpdateCommand updateCommand = new UpdateCommand
@@ -79,18 +109,37 @@ namespace Microsoft.WingetCreateE2ETests
                 WingetRepo = this.WingetPkgsTestRepo,
                 WingetRepoOwner = this.WingetPkgsTestRepoOwner,
                 SubmitPRToFork = this.SubmitPRToFork,
-                PRTitle = packageId + ' ' + PackageVersion,
+                PRTitle = pullRequestTitle,
+                Format = format,
                 OpenPRInBrowser = false,
             };
 
-            Assert.IsTrue(await updateCommand.LoadGitHubClient(), "Failed to create GitHub client");
-            Assert.IsTrue(await updateCommand.Execute(), "Command should execute successfully");
+            ClassicAssert.IsTrue(await updateCommand.LoadGitHubClient(), "Failed to create GitHub client");
+            ClassicAssert.IsTrue(await updateCommand.Execute(), "Command should execute successfully");
 
-            string pathToValidate = Path.Combine(Directory.GetCurrentDirectory(), Utils.GetAppManifestDirPath(packageId, PackageVersion));
-            (bool success, string message) = WinGetUtil.ValidateManifest(pathToValidate);
-            Assert.IsTrue(success, message);
-
+            // Since SubmitToGitHub is true, the command will first validate the manifest & then submit the PR
+            this.AssertValidationOutput(format);
+            await this.AssertPRTitle(submitCommand.PullRequestNumber, pullRequestTitle);
             await this.gitHub.ClosePullRequest(updateCommand.PullRequestNumber);
+        }
+
+        private void AssertValidationOutput(ManifestFormat format)
+        {
+            string output = this.sw.ToString();
+            if (format == ManifestFormat.Yaml)
+            {
+                Assert.That(output, Does.Contain(string.Format(Resources.ManifestValidationSucceeded_Message, true)), "Manifest validation success message should be shown");
+            }
+            else
+            {
+                Assert.That(output, Does.Contain(Resources.SkippingManifestValidation_Message), "Skipping manifest validation message should be shown");
+            }
+        }
+
+        private async Task AssertPRTitle(int pullRequestNumber, string expectedTitle)
+        {
+            Octokit.PullRequest pr = await this.gitHub.GetPullRequest(pullRequestNumber);
+            Assert.That(pr.Title, Is.EqualTo(expectedTitle), "PR title should match the expected title");
         }
     }
 }

@@ -7,11 +7,16 @@ namespace Microsoft.WingetCreateCore.Common
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Security.Cryptography;
+    using System.Text;
+    using System.Text.Json.Nodes;
     using System.Threading.Tasks;
     using Jose;
     using Microsoft.WingetCreateCore.Common.Exceptions;
     using Microsoft.WingetCreateCore.Models;
+    using Microsoft.WingetCreateCore.Models.DefaultLocale;
+    using Microsoft.WingetCreateCore.Models.Installer;
     using Octokit;
     using Polly;
 
@@ -40,7 +45,7 @@ namespace Microsoft.WingetCreateCore.Common
             this.github = new GitHubClient(new ProductHeaderValue(UserAgentName));
             if (githubApiToken != null)
             {
-                this.github.Credentials = new Credentials(githubApiToken, AuthenticationType.Bearer);
+                this.github.Credentials = new Credentials(githubApiToken, Octokit.AuthenticationType.Bearer);
             }
         }
 
@@ -57,7 +62,7 @@ namespace Microsoft.WingetCreateCore.Common
             string jwtToken = GetJwtToken(gitHubAppPrivateKeyPem, gitHubAppId);
 
             var github = new GitHubClient(new ProductHeaderValue(UserAgentName));
-            github.Credentials = new Credentials(jwtToken, AuthenticationType.Bearer);
+            github.Credentials = new Credentials(jwtToken, Octokit.AuthenticationType.Bearer);
 
             var installation = await github.GitHubApps.GetRepositoryInstallationForCurrent(wingetRepoOwner, wingetRepo);
             var response = await github.GitHubApps.CreateInstallationToken(installation.Id);
@@ -67,14 +72,15 @@ namespace Microsoft.WingetCreateCore.Common
         /// <summary>
         /// Gets all app manifests in the repo.
         /// </summary>
+        /// <param name="manifestRoot">The name of the ManifestRoot.</param>
         /// <returns>A list of <see cref="PublisherAppVersion"/>, each representing a single app manifest version.</returns>
-        public async Task<IList<PublisherAppVersion>> GetAppVersions()
+        public async Task<IList<PublisherAppVersion>> GetAppVersions(string manifestRoot = Constants.WingetManifestRoot)
         {
             var reference = await this.github.Git.Reference.Get(this.wingetRepoOwner, this.wingetRepo, HeadMasterRef);
             var tree = await this.github.Git.Tree.GetRecursive(this.wingetRepoOwner, this.wingetRepo, reference.Object.Sha);
             return tree.Tree
-                .Where(i => i.Path.StartsWith(Constants.WingetManifestRoot + "/") && i.Type.Value == TreeType.Blob)
-                .Select(i => new { i.Path, PathTokens = i.Path[Constants.WingetManifestRoot.Length..].Split('/') })
+                .Where(i => i.Path.StartsWith(manifestRoot + "/") && i.Type.Value == TreeType.Blob)
+                .Select(i => new { i.Path, PathTokens = i.Path[manifestRoot.Length..].Split('/') })
                 .Where(i => i.PathTokens.Length >= 3)
                 .Select(i =>
                 {
@@ -82,7 +88,8 @@ namespace Microsoft.WingetCreateCore.Common
                     //      Microsoft/PowerToys/0.15.2.yaml, or
                     //      Microsoft/VisualStudio/Community/16.0.30011.22.yaml
                     string publisher = i.PathTokens[0];
-                    string version = i.PathTokens[^1].Replace(".yaml", string.Empty, StringComparison.OrdinalIgnoreCase);
+                    string extension = Path.GetExtension(i.Path);
+                    string version = i.PathTokens[^1].Replace(extension, string.Empty, StringComparison.OrdinalIgnoreCase);
                     string app = string.Join('.', i.PathTokens[1..^1]);
                     return new PublisherAppVersion(publisher, app, version, $"{publisher}.{app}", i.Path);
                 })
@@ -97,6 +104,7 @@ namespace Microsoft.WingetCreateCore.Common
         /// <returns>Manifest as a string.</returns>
         public async Task<List<string>> GetManifestContentAsync(string packageId, string version = null)
         {
+            List<string> validExtensions = new List<string> { ".yaml", ".json" };
             string versionDirectoryPath = await this.GetVersionDirectoryPath(packageId, version);
 
             if (string.IsNullOrEmpty(versionDirectoryPath))
@@ -105,9 +113,9 @@ namespace Microsoft.WingetCreateCore.Common
             }
 
             var packageContents = (await this.github.Repository.Content.GetAllContents(this.wingetRepoOwner, this.wingetRepo, versionDirectoryPath))
-                .Where(c => c.Type != ContentType.Dir && Path.GetExtension(c.Name).EqualsIC(".yaml"));
+                .Where(c => c.Type != ContentType.Dir && validExtensions.Any(ext => Path.GetExtension(c.Name).EqualsIC(ext)));
 
-            // If all contents of version directory are directories themselves, user must've provided an invalid packageId.
+            // If all contents of version directory are directories themselves, user must have provided an invalid packageId.
             if (!packageContents.Any())
             {
                 throw new NotFoundException(nameof(packageId), System.Net.HttpStatusCode.NotFound);
@@ -132,8 +140,9 @@ namespace Microsoft.WingetCreateCore.Common
         /// <param name="prTitle">Optional parameter specifying the title for the pull request.</param>
         /// <param name="shouldReplace">Optional parameter specifying whether the new submission should replace an existing manifest.</param>
         /// <param name="replaceVersion">Optional parameter specifying the version of the manifest to be replaced.</param>
+        /// <param name="manifestRoot">The manifest root name.</param>
         /// <returns>Pull request object.</returns>
-        public Task<PullRequest> SubmitPullRequestAsync(Manifests manifests, bool submitToFork, string prTitle = null, bool shouldReplace = false, string replaceVersion = null)
+        public Task<PullRequest> SubmitPullRequestAsync(Manifests manifests, bool submitToFork, string prTitle = null, bool shouldReplace = false, string replaceVersion = null, string manifestRoot = Constants.WingetManifestRoot)
         {
             Dictionary<string, string> contents = new Dictionary<string, string>();
             string id;
@@ -143,21 +152,21 @@ namespace Microsoft.WingetCreateCore.Common
             {
                 id = manifests.SingletonManifest.PackageIdentifier;
                 version = manifests.SingletonManifest.PackageVersion;
-                contents.Add(manifests.SingletonManifest.PackageIdentifier, manifests.SingletonManifest.ToYaml());
+                contents.Add(manifests.SingletonManifest.PackageIdentifier, manifests.SingletonManifest.ToManifestString());
             }
             else
             {
                 id = manifests.VersionManifest.PackageIdentifier;
                 version = manifests.VersionManifest.PackageVersion;
 
-                contents = manifests.LocaleManifests.ToDictionary(locale => $"{id}.locale.{locale.PackageLocale}", locale => locale.ToYaml());
+                contents = manifests.LocaleManifests.ToDictionary(locale => $"{id}.locale.{locale.PackageLocale}", locale => locale.ToManifestString());
 
-                contents.Add(id, manifests.VersionManifest.ToYaml());
-                contents.Add($"{id}.installer", manifests.InstallerManifest.ToYaml());
-                contents.Add($"{id}.locale.{manifests.DefaultLocaleManifest.PackageLocale}", manifests.DefaultLocaleManifest.ToYaml());
+                contents.Add(id, manifests.VersionManifest.ToManifestString());
+                contents.Add($"{id}.installer", manifests.InstallerManifest.ToManifestString());
+                contents.Add($"{id}.locale.{manifests.DefaultLocaleManifest.PackageLocale}", manifests.DefaultLocaleManifest.ToManifestString());
             }
 
-            return this.SubmitPRAsync(id, version, contents, submitToFork, prTitle, shouldReplace, replaceVersion);
+            return this.SubmitPRAsync(id, version, contents, submitToFork, manifestRoot, prTitle, shouldReplace, replaceVersion);
         }
 
         /// <summary>
@@ -180,6 +189,16 @@ namespace Microsoft.WingetCreateCore.Common
             // Close PR and delete its branch.
             await this.github.PullRequest.Update(this.wingetRepoOwner, this.wingetRepo, pullRequestId, new PullRequestUpdate() { State = ItemState.Closed });
             await this.DeletePullRequestBranch(pullRequestId);
+        }
+
+        /// <summary>
+        /// Retrieves a pull request based on the provided pull request id.
+        /// </summary>
+        /// <param name="pullRequestId">The pull request number.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        public async Task<Octokit.PullRequest> GetPullRequest(int pullRequestId)
+        {
+            return await this.github.PullRequest.Get(this.wingetRepoOwner, this.wingetRepo, pullRequestId);
         }
 
         /// <summary>
@@ -220,11 +239,29 @@ namespace Microsoft.WingetCreateCore.Common
         /// Recursively searches the repository for the provided package identifer to determine if it already exists.
         /// </summary>
         /// <param name="packageId">The package identifier.</param>
+        /// <param name="manifestRoot">The manifest root name.</param>
         /// <returns>The exact matching package identifier or null if no match was found.</returns>
-        public async Task<string> FindPackageId(string packageId)
+        public async Task<string> FindPackageId(string packageId, string manifestRoot = Constants.WingetManifestRoot)
         {
-            string path = Constants.WingetManifestRoot + '/' + $"{char.ToLowerInvariant(packageId[0])}";
+            string path = manifestRoot + '/' + $"{char.ToLowerInvariant(packageId[0])}";
             return await this.FindPackageIdRecursive(packageId.Split('.'), path, string.Empty, 0);
+        }
+
+        /// <summary>
+        /// Uses the GitHub API to retrieve and populate metadata for manifests in the provided <see cref="Manifests"/> object.
+        /// </summary>
+        /// <param name="manifests">Wrapper object for manifest object models to be populated with GitHub metadata.</param>
+        /// <param name="serializerFormat">The output format of the manifest serializer.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation. The task result is a boolean indicating whether metadata was successfully populated.</returns>
+        public async Task<bool> PopulateGitHubMetadata(Manifests manifests, string serializerFormat)
+        {
+            // Only populate metadata if we have a valid GitHub token.
+            if (this.github.Credentials.AuthenticationType != Octokit.AuthenticationType.Anonymous)
+            {
+                return await GitHubManifestMetadata.PopulateManifestMetadata(manifests, serializerFormat, this.github);
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -277,7 +314,7 @@ namespace Microsoft.WingetCreateCore.Common
             return null;
         }
 
-        private async Task<PullRequest> SubmitPRAsync(string packageId, string version, Dictionary<string, string> contents, bool submitToFork, string prTitle = null, bool shouldReplace = false, string replaceVersion = null)
+        private async Task<PullRequest> SubmitPRAsync(string packageId, string version, Dictionary<string, string> contents, bool submitToFork, string manifestRoot = Constants.WingetManifestRoot, string prTitle = null, bool shouldReplace = false, string replaceVersion = null)
         {
             bool createdRepo = false;
             Repository repo;
@@ -300,7 +337,7 @@ namespace Microsoft.WingetCreateCore.Common
                 repo = await this.github.Repository.Get(this.wingetRepoOwner, this.wingetRepo);
             }
 
-            string newBranchName = $"{packageId}-{version}-{Guid.NewGuid()}";
+            string newBranchName = $"{packageId}-{version}-{Guid.NewGuid()}".Replace(" ", string.Empty);
             string newBranchNameHeads = $"heads/{newBranchName}";
 
             if (string.IsNullOrEmpty(prTitle))
@@ -312,26 +349,20 @@ namespace Microsoft.WingetCreateCore.Common
             var upstreamMasterSha = upstreamMaster.Object.Sha;
 
             Reference newBranch = null;
-            bool forkSyncAttempted = false;
-
             try
             {
                 var retryPolicy = Policy
                     .Handle<ApiException>()
-                    .Or<NonFastForwardException>()
+                    .Or<GenericSyncFailureException>()
                     .WaitAndRetryAsync(3, i => TimeSpan.FromSeconds(i));
 
                 await retryPolicy.ExecuteAsync(async () =>
                 {
                     // Related issue: https://github.com/microsoft/winget-create/issues/282
                     // There is a known issue where a reference is unable to be created if the fork is behind by too many commits.
-                    // Always attempt to sync fork during first execution in order to mitigate the possibility of this scenario occurring.
-                    // If the fork is behind by too many commits, syncing will also fail with a NotFoundException.
-                    // Updating the fork can fail if it is a non-fast forward update, but this should not be blocking as pull request submission can still proceed.
-                    // If creating a reference fails, that means syncing the fork also failed, therefore the user will need to manually sync their repo regardless.
-                    if (!forkSyncAttempted && submitToFork)
+                    // Always attempt to sync fork in order to mitigate the possibility of this scenario occurring.
+                    if (submitToFork)
                     {
-                        forkSyncAttempted = true;
                         await this.UpdateForkedRepoWithUpstreamCommits(repo);
                     }
 
@@ -343,11 +374,11 @@ namespace Microsoft.WingetCreateCore.Common
                 var updatedSha = newBranch.Object.Sha;
 
                 var nt = new NewTree { BaseTree = updatedSha };
-                string appPath = Utils.GetAppManifestDirPath(packageId, version, '/');
+                string appPath = Utils.GetAppManifestDirPath(packageId, version, manifestRoot, '/');
 
                 foreach (KeyValuePair<string, string> item in contents)
                 {
-                    string file = $"{appPath}/{item.Key}.yaml";
+                    string file = $"{appPath}/{item.Key}{Serialization.ManifestSerializer.AssociatedFileExtension}";
                     nt.Tree.Add(new NewTreeItem { Path = file, Mode = "100644", Type = TreeType.Blob, Content = item.Value });
                 }
 
@@ -396,9 +427,9 @@ namespace Microsoft.WingetCreateCore.Common
             }
         }
 
-        private async Task<string> GetVersionDirectoryPath(string packageId, string version = null)
+        private async Task<string> GetVersionDirectoryPath(string packageId, string version = null, string manifestRoot = Constants.WingetManifestRoot)
         {
-            string appPath = Utils.GetAppManifestDirPath(packageId, string.Empty, '/');
+            string appPath = Utils.GetAppManifestDirPath(packageId, string.Empty, manifestRoot, '/');
             var contents = await this.github.Repository.Content.GetAllContents(this.wingetRepoOwner, this.wingetRepo, appPath);
             string directory;
 
@@ -453,17 +484,41 @@ namespace Microsoft.WingetCreateCore.Common
             var upstream = forkedRepo.Parent;
             var compareResult = await this.github.Repository.Commit.Compare(upstream.Id, upstream.DefaultBranch, $"{forkedRepo.Owner.Login}:{forkedRepo.DefaultBranch}");
 
-            // Check to ensure that the update is only a fast-forward update.
             if (compareResult.BehindBy > 0)
             {
-                int commitsAheadBy = compareResult.AheadBy;
-                if (commitsAheadBy > 0)
+                // Octokit .NET doesn't support sync fork endpoint, so we make a direct call to the GitHub API.
+                // Tracking issue for the request: https://github.com/octokit/octokit.net/issues/2989
+                HttpClient httpClient = new HttpClient();
+
+                // API reference: https://docs.github.com/en/rest/branches/branches?apiVersion=2022-11-28#sync-a-fork-branch-with-the-upstream-repository
+                var url = $"https://api.github.com/repos/{forkedRepo.Owner.Login}/{forkedRepo.Name}/merge-upstream";
+
+                // Headers
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", this.github.Credentials.Password);
+                httpClient.DefaultRequestHeaders.Add("Accept", "application/vnd.github+json");
+                httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+                httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(Constants.ProgramName);
+
+                // Payload
+                JsonObject jsonObject = new JsonObject { { "branch", forkedRepo.DefaultBranch } };
+                var content = new StringContent(jsonObject.ToString(), Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync(url, content);
+
+                // 409 status code
+                if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
                 {
-                    throw new NonFastForwardException(commitsAheadBy);
+                    throw new BranchMergeConflictException();
                 }
 
-                var upstreamBranchReference = await this.github.Git.Reference.Get(upstream.Id, $"heads/{upstream.DefaultBranch}");
-                await this.github.Git.Reference.Update(forkedRepo.Id, $"heads/{forkedRepo.DefaultBranch}", new ReferenceUpdate(upstreamBranchReference.Object.Sha));
+                // 422 status code
+                if (response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
+                {
+                    throw new GenericSyncFailureException();
+                }
+
+                // The API doesn't document another error code. If this fails, a generic HttpRequestException is thrown.
+                response.EnsureSuccessStatusCode();
             }
         }
 
@@ -476,6 +531,138 @@ namespace Microsoft.WingetCreateCore.Common
                 string newBranchNameHeads = $"heads/{pullRequest.Head.Ref}";
                 await this.github.Git.Reference.Delete(this.wingetRepoOwner, this.wingetRepo, newBranchNameHeads);
             }
+        }
+
+        private static class GitHubManifestMetadata
+        {
+            public static async Task<bool> PopulateManifestMetadata(Manifests manifests, string serializerFormat, GitHubClient client)
+            {
+                // Get owner and repo from the installer manifest
+                GitHubUrlMetadata? metadata = GetMetadataFromGitHubUrl(manifests.InstallerManifest);
+
+                if (metadata == null)
+                {
+                    // Could not populate GitHub metadata.
+                    return false;
+                }
+
+                string owner = metadata.Value.Owner;
+                string repo = metadata.Value.Repo;
+                string tag = metadata.Value.ReleaseTag;
+
+                var githubRepo = await client.Repository.Get(owner, repo);
+                var githubRelease = await client.Repository.Release.Get(owner, repo, tag);
+
+                // License
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.License))
+                {
+                    // License will only ever be empty in new command flow
+                    manifests.DefaultLocaleManifest.License = githubRepo.License?.SpdxId ?? githubRepo.License?.Name;
+                }
+
+                // ShortDescription
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.ShortDescription))
+                {
+                    // ShortDescription will only ever be empty in new command flow
+                    manifests.DefaultLocaleManifest.ShortDescription = githubRepo.Description;
+                }
+
+                // PackageUrl
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.PackageUrl))
+                {
+                    manifests.DefaultLocaleManifest.PackageUrl = githubRepo.HtmlUrl;
+                }
+
+                // PublisherUrl
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.PublisherUrl))
+                {
+                    manifests.DefaultLocaleManifest.PublisherUrl = githubRepo.Owner.HtmlUrl;
+                }
+
+                // PublisherSupportUrl
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.PublisherSupportUrl) && githubRepo.HasIssues)
+                {
+                    manifests.DefaultLocaleManifest.PublisherSupportUrl = $"{githubRepo.HtmlUrl}/issues";
+                }
+
+                // Tags
+                // 16 is the maximum number of tags allowed in the manifest
+                manifests.DefaultLocaleManifest.Tags ??= githubRepo.Topics?.Take(count: 16).ToList();
+
+                // ReleaseNotesUrl
+                if (string.IsNullOrEmpty(manifests.DefaultLocaleManifest.ReleaseNotesUrl))
+                {
+                    manifests.DefaultLocaleManifest.ReleaseNotesUrl = githubRelease.HtmlUrl;
+                }
+
+                // ReleaseDate
+                SetReleaseDate(manifests, serializerFormat, githubRelease);
+
+                // Documentations
+                if (manifests.DefaultLocaleManifest.Documentations == null && githubRepo.HasWiki)
+                {
+                    manifests.DefaultLocaleManifest.Documentations = new List<Documentation>
+                    {
+                        new()
+                        {
+                            DocumentLabel = "Wiki",
+                            DocumentUrl = $"{githubRepo.HtmlUrl}/wiki",
+                        },
+                    };
+                }
+
+                return true;
+            }
+
+            private static void SetReleaseDate(Manifests manifests, string serializerFormat, Release githubRelease)
+            {
+                DateTimeOffset? releaseDate = githubRelease.PublishedAt;
+                if (releaseDate == null)
+                {
+                    return;
+                }
+
+                switch (serializerFormat.ToLower())
+                {
+                    case "yaml":
+                        manifests.InstallerManifest.ReleaseDateTime = releaseDate.Value.ToString("yyyy-MM-dd");
+                        break;
+                    case "json":
+                        manifests.InstallerManifest.ReleaseDate = releaseDate;
+                        break;
+                }
+            }
+
+            private static GitHubUrlMetadata? GetMetadataFromGitHubUrl(InstallerManifest installerManifest)
+            {
+                // Get all GitHub URLs from the installer manifest
+                List<string> gitHubUrls = installerManifest.Installers
+                    .Where(x => x.InstallerUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
+                    .Select(x => x.InstallerUrl)
+                    .ToList();
+
+                if (gitHubUrls.Count != installerManifest.Installers.Count)
+                {
+                    // No GitHub URLs found OR not all manifest InstallerUrls are GitHub URLs.
+                    return null;
+                }
+
+                string domainTrimmed = gitHubUrls.First().Replace("https://github.com/", string.Empty);
+                string[] parts = domainTrimmed.Split("/");
+                string owner = parts[0];
+                string repo = parts[1];
+                string tag = domainTrimmed.Replace($"{owner}/{repo}/releases/download/", string.Empty).Split("/")[0];
+
+                // Check if all GitHub URLs have the same owner, repo and tag
+                if (gitHubUrls.Any(x => !x.StartsWith($"https://github.com/{owner}/{repo}/releases/download/{tag}", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return null;
+                }
+
+                return new GitHubUrlMetadata(owner, repo, tag);
+            }
+
+            private record struct GitHubUrlMetadata(string Owner, string Repo, string ReleaseTag);
         }
     }
 }

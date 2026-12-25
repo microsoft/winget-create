@@ -10,13 +10,12 @@ namespace Microsoft.WingetCreateCLI
     using System.Linq;
     using System.Reflection;
     using Microsoft.WingetCreateCLI.Logging;
-    using Microsoft.WingetCreateCLI.Properties;
     using Microsoft.WingetCreateCore;
     using Microsoft.WingetCreateCore.Common;
     using Microsoft.WingetCreateCore.Models.DefaultLocale;
     using Microsoft.WingetCreateCore.Models.Installer;
-    using Newtonsoft.Json;
     using Sharprompt;
+    using Resources = Microsoft.WingetCreateCLI.Properties.Resources;
 
     /// <summary>
     /// Provides functionality for prompting the user for input to obtain field values for a manifest.
@@ -127,10 +126,7 @@ namespace Microsoft.WingetCreateCLI
         {
             var property = model.GetType().GetProperty(memberName);
             List<T> objectList = (List<T>)property.GetValue(model);
-            if (objectList == null)
-            {
-                objectList = new List<T>();
-            }
+            objectList ??= new List<T>();
 
             string name = objectList.GetType().GetGenericArguments().Single().Name;
 
@@ -244,7 +240,20 @@ namespace Microsoft.WingetCreateCLI
         {
             Type instanceType = typeof(T);
             string message = string.Format(Resources.FieldValueIs_Message, memberName);
-            Console.WriteLine(Resources.ResourceManager.GetString($"{memberName}_KeywordDescription"));
+
+            // TODO: Remove when updating the code to handle property name collisions.
+            // The proper way to handle this may be to append the model information
+            // something like "{modelName}_{propertyName}_KeywordDescription" e.g. "Installers_Scope_KeywordDescription" &
+            // "Installers_Authentication_MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" and updating all resource
+            // strings to follow this convention.
+            if (model.GetType() == typeof(MicrosoftEntraIdAuthenticationInfo) && memberName == "Scope")
+            {
+                Console.WriteLine(Resources.MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription);
+            }
+            else
+            {
+                Console.WriteLine(Resources.ResourceManager.GetString($"{memberName}_KeywordDescription"));
+            }
 
             if (instanceType == typeof(object))
             {
@@ -299,7 +308,7 @@ namespace Microsoft.WingetCreateCLI
 
             if (instanceType == typeof(string))
             {
-                string result = Prompt.Input<string>(message, property.GetValue(model), new[] { FieldValidation.ValidateProperty(model, memberName, instance) });
+                string result = Prompt.Input<string>(message, property.GetValue(model), null, new[] { FieldValidation.ValidateProperty(model, memberName, instance) });
 
                 if (!string.IsNullOrEmpty(result))
                 {
@@ -308,7 +317,8 @@ namespace Microsoft.WingetCreateCLI
             }
             else if (instanceType == typeof(long))
             {
-                long result = Prompt.Input<long>(message, property.GetValue(model), new[] { FieldValidation.ValidateProperty(model, memberName, instance) });
+                long result = Prompt.Input<long>(message, property.GetValue(model), null, new[] { FieldValidation.ValidateProperty(model, memberName, instance) });
+
                 property.SetValue(model, result);
             }
             else if (instanceType.IsEnum)
@@ -409,7 +419,9 @@ namespace Microsoft.WingetCreateCLI
 
                 if (!value.Any())
                 {
-                    value = null;
+                    // In update scenarios, if an older value exists then use that value instead of setting the property to null.
+                    var existingValue = model.GetType().GetProperty(property.Name).GetValue(model);
+                    value = existingValue != null ? (IEnumerable<T>)existingValue : null;
                 }
                 else
                 {
@@ -478,7 +490,7 @@ namespace Microsoft.WingetCreateCLI
                 var installerTuple = string.Join(" | ", new[]
                     {
                         installer.Architecture.ToEnumAttributeValue(),
-                        installer.InstallerType.ToEnumAttributeValue(),
+                        installer.InstallerType?.ToEnumAttributeValue(),
                         installer.Scope?.ToEnumAttributeValue(),
                         installer.InstallerLocale,
                         installer.InstallerUrl,
@@ -503,56 +515,63 @@ namespace Microsoft.WingetCreateCLI
         private static void ApplyChangesToIndividualInstallers(Installer installerCopy, List<Installer> installers)
         {
             // Skip architecture as the default value when instantiated is x86.
-            var modifiedFields = installerCopy.GetType().GetProperties()
-                .Select(prop => prop)
-                .Where(pi =>
-                    pi.GetValue(installerCopy) != null &&
-                    pi.Name != nameof(Installer.Architecture) &&
-                    pi.Name != nameof(Installer.AdditionalProperties));
-
-            foreach (var field in modifiedFields)
+            foreach (var property in typeof(Installer).GetProperties().Where(p =>
+                p.Name != nameof(Installer.Architecture) && p.Name != nameof(Installer.AdditionalProperties)))
             {
-                foreach (Installer installer in installers)
+                var value = property.GetValue(installerCopy);
+                if (value != null)
                 {
-                    var fieldValue = field.GetValue(installerCopy);
-                    var prop = installer.GetType().GetProperty(field.Name);
-                    if (prop.PropertyType.IsValueType)
+                    foreach (var installer in installers)
                     {
-                        prop.SetValue(installer, fieldValue);
-                    }
-                    else if (fieldValue is IList list)
-                    {
-                        prop.SetValue(installer, list.DeepClone());
-                    }
-                    else if (fieldValue is Dependencies dependencies)
-                    {
-                        ApplyDependencyChangesToInstaller(dependencies, installer);
+                        property.SetValue(installer, ApplyPropertyChanges(value, property.GetValue(installer)));
                     }
                 }
             }
         }
 
-        /// <summary>
-        /// Clones any non-null property values of the dependencies object and assigns them to the provided installer object.
-        /// </summary>
-        /// <param name="dependencies">Dependencies object with new values.</param>
-        /// <param name="installer">Installer object to assign new changes to.</param>
-        private static void ApplyDependencyChangesToInstaller(Dependencies dependencies, Installer installer)
+        private static object ApplyPropertyChanges(object value, object target)
         {
-            var modifiedFields = dependencies.GetType().GetProperties()
-                .Select(prop => prop)
-                .Where(pi => pi.GetValue(dependencies) != null);
-
-            foreach (var field in modifiedFields.Where(f => f.Name != nameof(Installer.AdditionalProperties)))
+            var pending = new Queue<(object Source, object Target)>();
+            var result = CopyValue(value, target);
+            while (pending.Count > 0)
             {
-                var fieldValue = field.GetValue(dependencies);
-                installer.Dependencies ??= new Dependencies();
-                var prop = installer.Dependencies.GetType().GetProperty(field.Name);
-
-                if (fieldValue is IList list)
+                var (source, destination) = pending.Dequeue();
+                if (source is IList list)
                 {
-                    prop.SetValue(installer.Dependencies, list.DeepClone());
+                    foreach (var item in list)
+                    {
+                        ((IList)destination).Add(CopyValue(item, null));
+                    }
                 }
+                else
+                {
+                    foreach (var property in source.GetType().GetProperties().Where(p => p.CanWrite && p.Name != nameof(Installer.AdditionalProperties)))
+                    {
+                        var propertyValue = property.GetValue(source);
+                        if (propertyValue != null)
+                        {
+                            property.SetValue(destination, CopyValue(propertyValue, property.GetValue(destination)));
+                        }
+                    }
+                }
+            }
+
+            return result;
+
+            object CopyValue(object source, object destination)
+            {
+                if (source == null || source.GetType().IsValueType || source is string)
+                {
+                    return source;
+                }
+
+                if (source is IList || destination == null)
+                {
+                    destination = Activator.CreateInstance(source.GetType());
+                }
+
+                pending.Enqueue((source, destination));
+                return destination;
             }
         }
 

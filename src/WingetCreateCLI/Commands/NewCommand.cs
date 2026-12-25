@@ -14,7 +14,7 @@ namespace Microsoft.WingetCreateCLI.Commands
     using CommandLine;
     using CommandLine.Text;
     using Microsoft.WingetCreateCLI.Logging;
-    using Microsoft.WingetCreateCLI.Properties;
+    using Microsoft.WingetCreateCLI.Models.Settings;
     using Microsoft.WingetCreateCLI.Telemetry;
     using Microsoft.WingetCreateCLI.Telemetry.Events;
     using Microsoft.WingetCreateCore;
@@ -24,8 +24,9 @@ namespace Microsoft.WingetCreateCLI.Commands
     using Microsoft.WingetCreateCore.Models.DefaultLocale;
     using Microsoft.WingetCreateCore.Models.Installer;
     using Microsoft.WingetCreateCore.Models.Version;
-    using Newtonsoft.Json;
+    using Newtonsoft.Json.Schema.Generation;
     using Sharprompt;
+    using Resources = Microsoft.WingetCreateCLI.Properties.Resources;
 
     /// <summary>
     /// Command to launch a wizard that prompt users for information to generate a new manifest.
@@ -34,11 +35,6 @@ namespace Microsoft.WingetCreateCLI.Commands
     public class NewCommand : BaseCommand
     {
         /// <summary>
-        /// The url path to the manifest documentation site.
-        /// </summary>
-        private const string ManifestDocumentationUrl = "https://aka.ms/winget-manifest-schema";
-
-        /// <summary>
         /// Installer types for which we can trust that the detected architecture is correct, so don't need to prompt the user to confirm.
         /// </summary>
         private static readonly InstallerType[] ReliableArchitectureInstallerTypes = new[] { InstallerType.Msix, InstallerType.Appx };
@@ -46,7 +42,20 @@ namespace Microsoft.WingetCreateCLI.Commands
         /// <summary>
         /// Installer type file extensions that are supported.
         /// </summary>
-        private static readonly string[] SupportedInstallerTypeExtensions = new[] { ".msix", ".msi", ".exe", ".msixbundle", ".appx", ".appxbundle" };
+        private static readonly string[] SupportedInstallerTypeExtensions =
+        [
+            ".msix",
+            ".msi",
+            ".exe",
+            ".msixbundle",
+            ".appx",
+            ".appxbundle",
+            ".otf",         // OpenType Font
+            ".ttf",         // TrueType Font
+            ".fnt",         // Font
+            ".ttc",         // TrueType Font Collection
+            ".otc",         // OpenType Font Collection
+        ];
 
         /// <summary>
         /// Gets the usage examples for the New command.
@@ -80,10 +89,28 @@ namespace Microsoft.WingetCreateCLI.Commands
         public string OutputDir { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether to allow unsecure downloads.
+        /// </summary>
+        [Option("allow-unsecure-downloads", Required = false, HelpText = "AllowUnsecureDownloads_HelpText", ResourceType = typeof(Resources))]
+        public bool AllowUnsecureDownloads { get; set; }
+
+        /// <summary>
+        /// Gets or sets the format of the output manifest files.
+        /// </summary>
+        [Option('f', "format", Required = false, HelpText = "ManifestFormat_HelpText", ResourceType = typeof(Resources))]
+        public override ManifestFormat Format { get => base.Format; set => base.Format = value; }
+
+        /// <summary>
         /// Gets or sets the GitHub token used to submit a pull request on behalf of the user.
         /// </summary>
         [Option('t', "token", Required = false, HelpText = "GitHubToken_HelpText", ResourceType = typeof(Resources))]
         public override string GitHubToken { get => base.GitHubToken; set => base.GitHubToken = value; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the PR should be opened automatically in the browser.
+        /// </summary>
+        [Option('n', "no-open", Required = false, HelpText = "NoOpenPRInBrowser_HelpText", ResourceType = typeof(Resources))]
+        public bool NoOpenPRInBrowser { get => !this.OpenPRInBrowser; set => this.OpenPRInBrowser = !value; }
 
         /// <summary>
         /// Executes the new command flow.
@@ -104,6 +131,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                 Prompt.Symbols.Prompt = new Symbol(string.Empty, string.Empty);
 
                 Manifests manifests = new Manifests();
+                PackageParser.ManifestRootType manifestRootType = PackageParser.ManifestRootType.Unknown;
 
                 if (!this.InstallerUrls.Any())
                 {
@@ -115,7 +143,7 @@ namespace Microsoft.WingetCreateCLI.Commands
 
                 foreach (var installerUrl in this.InstallerUrls)
                 {
-                    string packageFile = await DownloadPackageFile(installerUrl);
+                    string packageFile = await DownloadPackageFile(installerUrl, this.AllowUnsecureDownloads);
                     if (string.IsNullOrEmpty(packageFile))
                     {
                         return false;
@@ -156,6 +184,29 @@ namespace Microsoft.WingetCreateCLI.Commands
                             .ToList();
 
                         int extractedFilesCount = extractedFiles.Count();
+
+                        var rootTypeForFiles = PackageParser.GetManifestRootTypeForInstallerPaths(extractedFiles);
+                        var isFontPackage = rootTypeForFiles == PackageParser.ManifestRootType.Fonts;
+
+                        // Set the root type if it is unknown.
+                        if (manifestRootType == PackageParser.ManifestRootType.Unknown)
+                        {
+                            manifestRootType = rootTypeForFiles;
+                        }
+
+                        // Check for installer type mismatches or mixed installers.
+                        if ((manifestRootType != rootTypeForFiles) || (manifestRootType == PackageParser.ManifestRootType.Unknown))
+                        {
+                            // Mismatched root and installer types is a WinGet-Pkgs policy, not an invalid manifest.
+                            Logger.WarnLocalized(nameof(Resources.MixedInstallerRootTypes_ErrorMessage));
+                        }
+
+                        // If the root type is still unknown, it means a mixed package. We will assume manifests.
+                        if (manifestRootType == PackageParser.ManifestRootType.Unknown)
+                        {
+                            manifestRootType = PackageParser.ManifestRootType.Manifests;
+                        }
+
                         List<string> selectedInstallers;
 
                         if (extractedFilesCount == 0)
@@ -167,26 +218,71 @@ namespace Microsoft.WingetCreateCLI.Commands
                         {
                             selectedInstallers = extractedFiles;
                         }
+                        else if (isFontPackage)
+                        {
+                            // If this is a font package, every installer is intended to be installed.
+                            selectedInstallers = extractedFiles;
+                        }
                         else
                         {
                             selectedInstallers = Prompt.MultiSelect(Resources.SelectInstallersFromZip_Message, extractedFiles, minimum: 1).ToList();
                         }
 
-                        foreach (var installer in selectedInstallers)
+                        if (isFontPackage)
                         {
+                            // If every installer is a single font package, we can convert the entire package into a single font nested installer.
+                            List<NestedInstallerFile> nestedInstallerFiles = [];
+                            foreach (var fontFile in selectedInstallers)
+                            {
+                                nestedInstallerFiles.Add(new NestedInstallerFile { RelativeFilePath = fontFile });
+                            }
+
                             installerUpdateList.Add(
                             new InstallerMetadata
                             {
                                 InstallerUrl = installerUrl,
                                 PackageFile = packageFile,
-                                NestedInstallerFiles = new List<NestedInstallerFile> { new NestedInstallerFile { RelativeFilePath = installer } },
+                                NestedInstallerFiles = nestedInstallerFiles,
+                                OverrideArchitecture = Architecture.Neutral,
                                 IsZipFile = true,
                                 ExtractedDirectory = extractDirectory,
                             });
                         }
+                        else
+                        {
+                            foreach (var installer in selectedInstallers)
+                            {
+                                installerUpdateList.Add(
+                                new InstallerMetadata
+                                {
+                                    InstallerUrl = installerUrl,
+                                    PackageFile = packageFile,
+                                    NestedInstallerFiles = new List<NestedInstallerFile> { new NestedInstallerFile { RelativeFilePath = installer } },
+                                    IsZipFile = true,
+                                    ExtractedDirectory = extractDirectory,
+                                });
+                            }
+                        }
                     }
                     else
                     {
+                        // Not a Zip package archive.
+                        // Set the manifest root type. There is only one file here so it can only be Font or Manifests.
+                        var rootTypeForInstaller = PackageParser.GetManifestRootTypeForInstallerPaths([packageFile]);
+
+                        // Set the root type if it is unknown.
+                        if (manifestRootType == PackageParser.ManifestRootType.Unknown)
+                        {
+                            manifestRootType = rootTypeForInstaller;
+                        }
+
+                        // Check for root type mismatches.
+                        if (manifestRootType != rootTypeForInstaller)
+                        {
+                            // Mismatched root and installer types is a WinGet-Pkgs policy, not an invalid manifest.
+                            Logger.WarnLocalized(nameof(Resources.MixedInstallerRootTypes_ErrorMessage));
+                        }
+
                         installerUpdateList.Add(new InstallerMetadata { InstallerUrl = installerUrl, PackageFile = packageFile });
                     }
                 }
@@ -194,9 +290,13 @@ namespace Microsoft.WingetCreateCLI.Commands
                 try
                 {
                     PackageParser.ParsePackages(installerUpdateList, manifests);
+
+                    // The CLI parses ARP entries uses them in update flow to update existing AppsAndFeaturesEntries in the manifest.
+                    // AppsAndFeaturesEntries should not be set for a new package as they may cause more harm than good.
+                    RemoveARPEntries(manifests.InstallerManifest);
                     DisplayArchitectureWarnings(installerUpdateList);
                 }
-                catch (IOException iOException) when (iOException.HResult == -2147024671)
+                catch (IOException ioException) when (ioException.HResult == -2147024671)
                 {
                     Logger.ErrorLocalized(nameof(Resources.DefenderVirus_ErrorMessage));
                     return false;
@@ -210,9 +310,9 @@ namespace Microsoft.WingetCreateCLI.Commands
                 Console.WriteLine();
                 Console.WriteLine(Resources.NewCommand_Header);
                 Console.WriteLine();
-                Logger.InfoLocalized(nameof(Resources.ManifestDocumentation_HelpText), ManifestDocumentationUrl);
+                Logger.InfoLocalized(nameof(Resources.ManifestDocumentation_HelpText), Constants.ManifestDocumentationUrl);
                 Console.WriteLine();
-                Console.WriteLine(Resources.NewCommand_Description);
+                Console.WriteLine(Resources.NewCommand_PrePrompt_Header);
                 Console.WriteLine();
 
                 Logger.DebugLocalized(nameof(Resources.EnterFollowingFields_Message));
@@ -234,12 +334,29 @@ namespace Microsoft.WingetCreateCLI.Commands
                     }
 
                     ShiftRootFieldsToInstallerLevel(manifests.InstallerManifest);
+                    try
+                    {
+                        if (this.GitHubClient != null)
+                        {
+                            bool populated = await this.GitHubClient.PopulateGitHubMetadata(manifests, this.Format.ToString());
+                            if (populated)
+                            {
+                                Logger.InfoLocalized(nameof(Resources.PopulatedGitHubMetadata_Message));
+                            }
+                        }
+                    }
+                    catch (Octokit.ApiException)
+                    {
+                        // Print a warning, but continue with the command flow.
+                        Logger.ErrorLocalized(nameof(Resources.CouldNotPopulateGitHubMetadata_Warning));
+                    }
+
                     PromptManifestProperties(manifests);
                     MergeNestedInstallerFilesIfApplicable(manifests.InstallerManifest);
                     ShiftInstallerFieldsToRootLevel(manifests.InstallerManifest);
-                    RemoveEmptyStringFieldsInManifests(manifests);
+                    RemoveEmptyStringAndListFieldsInManifests(manifests);
                     DisplayManifestPreview(manifests);
-                    isManifestValid = ValidateManifestsInTempDir(manifests);
+                    isManifestValid = ValidateManifestsInTempDir(manifests, this.Format);
                 }
                 while (Prompt.Confirm(Resources.ConfirmManifestCreation_Message));
 
@@ -248,7 +365,8 @@ namespace Microsoft.WingetCreateCLI.Commands
                     this.OutputDir = Directory.GetCurrentDirectory();
                 }
 
-                SaveManifestDirToLocalPath(manifests, this.OutputDir);
+                var manifestRoot = manifestRootType == PackageParser.ManifestRootType.Fonts ? Constants.WingetFontRoot : Constants.WingetManifestRoot;
+                SaveManifestDirToLocalPath(manifests, manifestRoot, this.OutputDir);
 
                 if (isManifestValid && Prompt.Confirm(Resources.ConfirmGitHubSubmitManifest_Message))
                 {
@@ -338,30 +456,6 @@ namespace Microsoft.WingetCreateCLI.Commands
             }
         }
 
-        private static void PromptOptionalProperties<T>(T manifest)
-        {
-            var properties = manifest.GetType().GetProperties().ToList();
-            var optionalProperties = properties.Where(p =>
-                p.GetCustomAttribute<RequiredAttribute>() == null &&
-                p.GetCustomAttribute<JsonPropertyAttribute>() != null).ToList();
-
-            foreach (var property in optionalProperties)
-            {
-                Type type = property.PropertyType;
-                if (type.IsEnumerable())
-                {
-                    Type elementType = type.GetGenericArguments().SingleOrDefault();
-                    if (elementType.IsNonStringClassType() && !Prompt.Confirm(string.Format(Resources.EditObjectTypeField_Message, property.Name)))
-                    {
-                        continue;
-                    }
-                }
-
-                PromptHelper.PromptPropertyAndSetValue(manifest, property.Name, property.GetValue(manifest));
-                Logger.Trace($"Property [{property.Name}] set to the value [{property.GetValue(manifest)}]");
-            }
-        }
-
         private static void PromptInstallerProperties<T>(T manifest, PropertyInfo property)
         {
             List<Installer> installers = new List<Installer>((ICollection<Installer>)property.GetValue(manifest));
@@ -392,8 +486,7 @@ namespace Microsoft.WingetCreateCLI.Commands
                     }
                 }
 
-                PromptForPortableAliasIfApplicable(installer);
-
+                PromptForPortableFieldsIfApplicable(installer);
                 foreach (var requiredProperty in requiredInstallerProperties)
                 {
                     var currentValue = requiredProperty.GetValue(installer);
@@ -453,7 +546,7 @@ namespace Microsoft.WingetCreateCLI.Commands
             }
         }
 
-        private static void PromptForPortableAliasIfApplicable(Installer installer)
+        private static void PromptForPortableFieldsIfApplicable(Installer installer)
         {
             if (installer.InstallerType == InstallerType.Portable)
             {
@@ -474,18 +567,24 @@ namespace Microsoft.WingetCreateCLI.Commands
                 {
                     installer.NestedInstallerFiles.First().PortableCommandAlias = portableCommandAlias.Trim();
                 }
+
+                // No need to set explicitly in else case as WinGet CLI defaults to using false
+                if (Prompt.Confirm(Resources.ConfirmZippedBinary_Message))
+                {
+                    installer.ArchiveBinariesDependOnPath = true;
+                }
             }
         }
 
         /// <summary>
         /// Merge nested installer files into a single installer if:
-        /// 1. Matching installers have NestedInstallerType: portable.
+        /// 1. Matching installers have NestedInstallerType: portable
         /// 2. Matching installers have the same architecture.
         /// 3. Matching installers have the same hash.
         /// </summary>
         private static void MergeNestedInstallerFilesIfApplicable(InstallerManifest installerManifest)
         {
-            var nestedPortableInstallers = installerManifest.Installers.Where(i => i.NestedInstallerType == NestedInstallerType.Portable).ToList();
+            var nestedPortableInstallers = installerManifest.Installers.Where(i => (i.NestedInstallerType == NestedInstallerType.Portable)).ToList();
             var mergeableInstallersList = nestedPortableInstallers.GroupBy(i => i.Architecture + i.InstallerSha256).ToList();
             foreach (var installers in mergeableInstallersList)
             {
@@ -506,6 +605,15 @@ namespace Microsoft.WingetCreateCLI.Commands
 
                 // Add the installer with the merged nested installer files back to the manifest
                 installerManifest.Installers.Add(installerToMergeInto);
+            }
+        }
+
+        private static void RemoveARPEntries(InstallerManifest installerManifest)
+        {
+            installerManifest.AppsAndFeaturesEntries = null;
+            foreach (var installer in installerManifest.Installers)
+            {
+                installer.AppsAndFeaturesEntries = null;
             }
         }
 

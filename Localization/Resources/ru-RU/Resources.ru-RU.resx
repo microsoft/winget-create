@@ -237,7 +237,9 @@
     <value>Сбой входа в GitHub.</value>
   </data>
   <data name="GitHubToken_HelpText" xml:space="preserve">
-    <value>Токен личного доступа GitHub, используемый для прямой отправки в репозиторий диспетчера пакетов Windows. Если токен не предоставлен, инструмент запросит учетные данные для входа в GitHub.</value>
+    <value>Личный маркер доступа GitHub, используемый для прямой отправки в репозиторий Диспетчера пакетов Windows. Если маркер не предоставлен, инструмент запросит учетные данные для входа в GitHub.
+
+Предупреждение. Использование этого аргумента может привести к записи маркера в журнал. Рассмотрите альтернативный подход: https://aka.ms/winget-create-token.</value>
   </data>
   <data name="Heading" xml:space="preserve">
     <value>Средство создания манифестов Диспетчера пакетов Windows версии {0}</value>
@@ -312,11 +314,11 @@
   <data name="Name_KeywordDescription" xml:space="preserve">
     <value>Название пакета |например, Visual Studio|</value>
   </data>
-  <data name="NewCommand_Description" xml:space="preserve">
+  <data name="NewCommand_PrePrompt_Header" xml:space="preserve">
     <value>Нажмите ENTER, чтобы ввести значение для каждого вопроса, а также для принятия значения (по умолчанию).</value>
   </data>
   <data name="NewCommand_Header" xml:space="preserve">
-    <value>Это средство поможет создать манифест пакета с помощью ряда вопросов.</value>
+    <value>Эта команда поможет вам выполнить ряд вопросов, которые помогут вам создать манифест пакета.</value>
   </data>
   <data name="NewCommand_HelpText" xml:space="preserve">
     <value>Задает ряд вопросов, помогающих создать новый манифест</value>
@@ -325,13 +327,13 @@
     <value>Проверьте правильность предоставленных аргументов пакета.</value>
   </data>
   <data name="OutputDirectory_HelpText" xml:space="preserve">
-    <value>Выходной каталог, в котором недавно созданные манифесты будут сохранены локально</value>
+    <value>Выходной каталог для локального хранения созданных манифестов.</value>
   </data>
   <data name="PackageFamilyName_KeywordDescription" xml:space="preserve">
     <value>Имя семейства пакета установщика MSIX</value>
   </data>
   <data name="PackageLocale_KeywordDescription" xml:space="preserve">
-    <value>Языковой стандарт метаданных пакета</value>
+    <value>Языковой стандарт метаданных пакета |например, ru-RU|</value>
   </data>
   <data name="PackageUrl_KeywordDescription" xml:space="preserve">
     <value>Домашняя страница пакета</value>
@@ -540,7 +542,8 @@
     <value>Дополнительную помощь можно найти по адресу: https://aka.ms/winget-create</value>
   </data>
   <data name="PrivacyStatement_HelpText" xml:space="preserve">
-    <value>Заявление о конфиденциальности: https://aka.ms/privacy</value>
+    <value>Заявление о конфиденциальности: {0}</value>
+    <comment>{0} - represents the privacy statement url</comment>
   </data>
   <data name="HttpResponseUnsuccessful_Error" xml:space="preserve">
     <value>Ответ HTTP не выполнен. Код состояния: {0}</value>
@@ -652,6 +655,9 @@
   <data name="InvalidGitHubToken_Message" xml:space="preserve">
     <value>Недопустимый токен. Создайте новый токен GitHub и повторите попытку.</value>
   </data>
+  <data name="GitHubTokenWarning_Message" xml:space="preserve">
+    <value>Предупреждение. Использование аргумента --token может привести к записи маркера в журнал. Рассмотрите альтернативный подход: https://aka.ms/winget-create-token.</value>
+  </data>
   <data name="RateLimitExceeded_Message" xml:space="preserve">
     <value>Превышено ограничение скорости API GitHub. Чтобы увеличить ограничение скорости, укажите токен GitHub с флагом "-t" или храните его с помощью команды "token --store".</value>
     <comment>'-t' refers to a command line switch argument
@@ -691,15 +697,12 @@
   <data name="MultipleMatchedInstaller_Error" xml:space="preserve">
     <value>Обнаружено несколько совпадений для {0} {1} , обнаруженных по URL-адресу: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type
-
 {2} - will be replaced with the installer</comment>
   </data>
   <data name="UnmatchedInstaller_Error" xml:space="preserve">
     <value>Не найдено совпадений для установщика {0} {1} по URL-адресу: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type 
 {2} - will be replaced with the installer</comment>
   </data>
@@ -805,9 +808,9 @@
   <data name="MultipleArchitectureOverride_Error" xml:space="preserve">
     <value>Обнаружено несколько архитектур. Для переопределения можно указать только одну архитектуру.</value>
   </data>
-  <data name="UnableToParseOverride_Error" xml:space="preserve">
-    <value>Не удалось проанализировать указанное переопределение {0}.</value>
-    <comment>{0} - represents the override string that failed to parse.</comment>
+  <data name="UnableToParseArgument_Error" xml:space="preserve">
+    <value>Не удалось проанализировать указанный аргумент {0}.</value>
+    <comment>{0} - represents the url argument that failed to parse.</comment>
   </data>
   <data name="Example_UpdateCommand_OverrideArchitecture" xml:space="preserve">
     <value>Переопределить архитектуру установщика</value>
@@ -961,7 +964,7 @@
   <data name="NestedInstallerParsing_HelpText" xml:space="preserve">
     <value>Анализ вложенного установщика "{0}" из {1}</value>
     <comment>{0} - will be replaced with RelativeFilePath of the nested installer
-    {1} - will be replaced by the InstallerUrl</comment>
+{1} - will be replaced by the InstallerUrl</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Error" xml:space="preserve">
     <value>Вложенный установщик не найден в ZIP-архиве: {0}. Используйте интерактивный режим для обновления этого пакета.</value>
@@ -997,8 +1000,8 @@
   <data name="MultipleScopeOverride_Error" xml:space="preserve">
     <value>Обнаружено несколько областей. Для переопределения можно указать только один область.</value>
   </data>
-  <data name="OverrideLimitExceeded_Error" xml:space="preserve">
-    <value>Для следующего URL-адреса установщика указано слишком много переопределее: {0}</value>
+  <data name="ArgumentLimitExceeded_Error" xml:space="preserve">
+    <value>Для следующего URL-адреса установщика указано слишком много аргументов: {0}</value>
     <comment>{0} - represents the installer URL argument that the user is providing. The installer URL can be modified by appending '|scope|architecture' to override the detected values for that particular installer.</comment>
   </data>
   <data name="OverridingScope_Warning" xml:space="preserve">
@@ -1033,13 +1036,11 @@
   <data name="MultipleMatchingNestedInstallersFound_Error" xml:space="preserve">
     <value>Найдено несколько соответствий для "{0}" из {1}. Используйте интерактивный режим для обновления этого пакета.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="MultipleMatchingNestedInstallersFound_Warning" xml:space="preserve">
     <value>Найдено несколько совпадений для "{0}" из {1}.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Warning" xml:space="preserve">
@@ -1105,9 +1106,7 @@
   <data name="VersionDoesNotExist_Error" xml:space="preserve">
     <value>Версия {0} не существует для {1} в Диспетчер пакетов Windows репозитории.</value>
     <comment>{0} - will be replaced with the package version
-
-{1} - will be replaced with the package ID
-</comment>
+{1} - will be replaced with the package ID</comment>
   </data>
   <data name="ReplaceVersion_HelpText" xml:space="preserve">
     <value>Необязательно Версия пакета, используемая вместе с аргументом replace для замены более старой версии манифеста из репозитория диспетчера пакетов Windows.</value>
@@ -1120,5 +1119,365 @@
   </data>
   <data name="AutoReplacingPreviousVersion_Message" xml:space="preserve">
     <value>Обнаружен запоминающийся URL-адрес. Отправка автоматически заменит предыдущую версию.</value>
+  </data>
+  <data name="SentenceBadFormatConversionErrorOption" xml:space="preserve">
+    <value>Параметр '{0}' определен в неправильном формате.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceBadFormatConversionErrorValue" xml:space="preserve">
+    <value>Значение, не привязанное к имени параметра, определено в неверном формате.</value>
+  </data>
+  <data name="SentenceBadFormatTokenError" xml:space="preserve">
+    <value>Маркер "{0}" не распознан.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line token</comment>
+  </data>
+  <data name="SentenceBadVerbSelectedError" xml:space="preserve">
+    <value>Команда "{0}" не распознана.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line verb</comment>
+  </data>
+  <data name="SentenceErrorsHeadingText" xml:space="preserve">
+    <value>ОШИБКИ:</value>
+  </data>
+  <data name="SentenceHelpCommandTextOption" xml:space="preserve">
+    <value>Отобразить этот экран справки.</value>
+  </data>
+  <data name="SentenceHelpCommandTextVerb" xml:space="preserve">
+    <value>Отображение дополнительных сведений о конкретной команде.</value>
+  </data>
+  <data name="SentenceMissingRequiredOptionError" xml:space="preserve">
+    <value>Отсутствует обязательный параметр "{0}".</value>
+    <comment>{0} - will be replaced with the required command-line option</comment>
+  </data>
+  <data name="SentenceMissingValueOptionError" xml:space="preserve">
+    <value>У параметра "{0}" нет значения.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceMutuallyExclusiveSetErrors" xml:space="preserve">
+    <value>Параметры {0} несовместимы с {1}.</value>
+    <comment>{0} - will be replaced with one or more provided command-line option(s)
+{1} - will be replaced with one or more provided command-line option(s)</comment>
+  </data>
+  <data name="SentenceNoVerbSelectedError" xml:space="preserve">
+    <value>Команда не выбрана.</value>
+  </data>
+  <data name="SentenceOptionGroupWord" xml:space="preserve">
+    <value>Сгруппировать</value>
+  </data>
+  <data name="SentenceRepeatedOptionError" xml:space="preserve">
+    <value>Параметр "{0}" определен несколько раз.</value>
+    <comment>{0} - will be replaced with the repeated command-line option</comment>
+  </data>
+  <data name="SentenceRequiredWord" xml:space="preserve">
+    <value>Обязательно.</value>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorOption" xml:space="preserve">
+    <value>Параметр последовательности '{0}' меньше или больше элементов, чем требуется.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorValue" xml:space="preserve">
+    <value>Значение последовательности, не привязанное к имени параметра, определено с количеством элементов меньше требуемого.</value>
+  </data>
+  <data name="SentenceSetValueExceptionError" xml:space="preserve">
+    <value>Ошибка при установке значения параметра "{0}": {1}</value>
+    <comment>{0} - will be replaced with the provided command-line option
+{1} - will be replaced with the provided value for the command-line option</comment>
+  </data>
+  <data name="SentenceUnknownOptionError" xml:space="preserve">
+    <value>Параметр "{0}" неизвестен.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line option</comment>
+  </data>
+  <data name="SentenceUsageHeadingText" xml:space="preserve">
+    <value>ИСПОЛЬЗОВАНИЕ:</value>
+  </data>
+  <data name="SentenceVersionCommandText" xml:space="preserve">
+    <value>Отображение сведений о версии.</value>
+  </data>
+  <data name="SentenceMissingRequiredValueError" xml:space="preserve">
+    <value>Отсутствует обязательное значение, не привязанное к имени параметра.</value>
+  </data>
+  <data name="OperatingSystem_Info" xml:space="preserve">
+    <value>Операционная система: {0}</value>
+    <comment>{0} - represents the version of the operating system installed on the user's machine</comment>
+  </data>
+  <data name="Path_Heading" xml:space="preserve">
+    <value>Путь</value>
+  </data>
+  <data name="SystemArchitecture_Info" xml:space="preserve">
+    <value>Архитектура системы: {0}</value>
+    <comment>{0} - represents the CPU architecture of the user's machine</comment>
+  </data>
+  <data name="WingetCreateDirectories_Heading" xml:space="preserve">
+    <value>Каталоги Winget-Create</value>
+  </data>
+  <data name="InstallerCache_Heading" xml:space="preserve">
+    <value>Кэш установщика</value>
+  </data>
+  <data name="Logs_Heading" xml:space="preserve">
+    <value>Журналы</value>
+  </data>
+  <data name="UserSettings_Heading" xml:space="preserve">
+    <value>Параметры пользователя</value>
+  </data>
+  <data name="Homepage_Heading" xml:space="preserve">
+    <value>Домашняя страница</value>
+  </data>
+  <data name="InfoCommand_HelpText" xml:space="preserve">
+    <value>Отображать общие сведения об инструменте</value>
+  </data>
+  <data name="LicenseAgreement_Heading" xml:space="preserve">
+    <value>Лицензионное соглашение</value>
+  </data>
+  <data name="Links_Heading" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="PrivacyStatement_Heading" xml:space="preserve">
+    <value>Заявление о конфиденциальности</value>
+  </data>
+  <data name="ThirdPartyNotices_Heading" xml:space="preserve">
+    <value>Уведомления о третьих лицах</value>
+  </data>
+  <data name="CommandsAvailable_Message" xml:space="preserve">
+    <value>Применимы следующие команды:</value>
+  </data>
+  <data name="GenerateNewLocalePreview_Message" xml:space="preserve">
+    <value>Генерирование предварительного просмотра созданных языковых стандартов...</value>
+  </data>
+  <data name="AddAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>Добавить дополнительные свойства языкового стандарта?</value>
+  </data>
+  <data name="CreateAnotherLocale_Message" xml:space="preserve">
+    <value>Создать другой языковой стандарт?</value>
+  </data>
+  <data name="DefaultLocale_MenuItem" xml:space="preserve">
+    <value>Языковой стандарт по умолчанию</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForLatestVersion" xml:space="preserve">
+    <value>Добавить новый языковой стандарт для последней версии пакета</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForSpecificVersion" xml:space="preserve">
+    <value>Добавить новый языковой стандарт для определенной версии пакета</value>
+  </data>
+  <data name="Example_NewLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Создание нового языкового стандарта и сохранение созданных манифестов в указанном каталоге</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Обновление существующего языкового стандарта и сохранение созданных манифестов в указанном каталоге</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForLatestVersion" xml:space="preserve">
+    <value>Обновление существующего языкового стандарта для последней версии пакета</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForSpecificVersion" xml:space="preserve">
+    <value>Обновление существующего языкового стандарта для определенной версии пакета</value>
+  </data>
+  <data name="GenerateUpdatedLocalePreview_Message" xml:space="preserve">
+    <value>Генерирование предварительного просмотра обновленных языковых стандартов...</value>
+  </data>
+  <data name="InvalidLocale_ErrorMessage" xml:space="preserve">
+    <value>Недопустимый языковой стандарт. Введите допустимый тег языка.</value>
+  </data>
+  <data name="LocaleAlreadyExists_ErrorMessage" xml:space="preserve">
+    <value>Манифест языкового стандарта, соответствующий языковому стандарту ввода "{0}", уже существует. Используйте команду update-locale для обновления существующего манифеста языкового стандарта.</value>
+    <comment>{0} - represents the input package locale string</comment>
+  </data>
+  <data name="NewLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>Версия пакета для добавления нового языкового стандарта.</value>
+  </data>
+  <data name="SelectExistingLocale_Message" xml:space="preserve">
+    <value>Выбор существующего языкового стандарта</value>
+  </data>
+  <data name="UpdateAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>Изменить дополнительные свойства языкового стандарта?</value>
+  </data>
+  <data name="UpdateAnotherLocale_Message" xml:space="preserve">
+    <value>Обновить другой языковой стандарт?</value>
+  </data>
+  <data name="UpdateLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>Версия пакета для обновления языкового стандарта.</value>
+  </data>
+  <data name="NewLocaleCommand_HelpText" xml:space="preserve">
+    <value>Запуск ряда вопросов для создания нового манифеста языкового стандарта</value>
+  </data>
+  <data name="ReferenceLocale_HelpText" xml:space="preserve">
+    <value>Существующий манифест языкового стандарта, который будет использоваться в качестве ссылки для значений по умолчанию. Если этот параметр не указан, будет использоваться манифест языкового стандарта по умолчанию.</value>
+  </data>
+  <data name="UpdateLocaleCommand_HelpText" xml:space="preserve">
+    <value>Запуск ряда вопросов для обновления существующего манифеста языкового стандарта</value>
+  </data>
+  <data name="ReferenceLocaleNotFound_Error" xml:space="preserve">
+    <value>Указанный языковой стандарт не существует в манифесте.</value>
+  </data>
+  <data name="FieldSetToValue_Message" xml:space="preserve">
+    <value>Значение [{0}]: {1}</value>
+    <comment>{0} - represents the name of the manifest field
+{1} - represents the value of the manifest field</comment>
+  </data>
+  <data name="UpdateLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>Языковой стандарт пакета для обновления манифеста. Если этот параметр не указан, средство запрашивает список существующих языков для выбора.</value>
+  </data>
+  <data name="NewLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>Языковой стандарт пакета для создания манифеста. Если значение не указано, средство запрашивает это значение.</value>
+  </data>
+  <data name="LocaleDoesNotExist_Message" xml:space="preserve">
+    <value>Манифест для языкового стандарта ввода "{0}" не существует. Используйте команду new-locale для создания нового манифеста языкового стандарта.</value>
+    <comment>{0} - represents the package locale string</comment>
+  </data>
+  <data name="SwitchToNewLocaleFlow_Message" xml:space="preserve">
+    <value>Создать манифест языкового стандарта?</value>
+  </data>
+  <data name="SwitchToUpdateLocaleFlow_Message" xml:space="preserve">
+    <value>Обновить манифест языкового стандарта?</value>
+  </data>
+  <data name="DownloadCommandProhibited_KeywordDescription" xml:space="preserve">
+    <value>Указывает, запрещено ли скачивать установщик для автономной установки</value>
+  </data>
+  <data name="NewLocaleCommand_Header" xml:space="preserve">
+    <value>Эта команда поможет вам выполнить ряд вопросов, чтобы создать новый манифест языкового стандарта.</value>
+  </data>
+  <data name="NewLocaleCommand_PrePrompt_Header" xml:space="preserve">
+    <value>Нажмите клавишу ВВОД, чтобы отправить значение для каждого вопроса, включая принятие значения (ссылки) из манифеста языкового стандарта ссылки.</value>
+  </data>
+  <data name="SubmitFlagMissing_Warning" xml:space="preserve">
+    <value>Предоставлены аргументы отправки. Вы забыли включить флаг --submit, -s?</value>
+    <comment>'--submit, -s' refers to a command line switch argument</comment>
+  </data>
+  <data name="ReplacePackageIdDoesNotExist_Error" xml:space="preserve">
+    <value>Невозможно выполнить операцию замены. Идентификатор '{0}' не существует в репозитории Диспетчер пакетов Windows пакета.</value>
+    <comment>{0} - will be replaced with the ID of the package</comment>
+  </data>
+  <data name="ReplaceVersionEqualsSubmitVersion_ErrorMessage" xml:space="preserve">
+    <value>Версия замены не может совпадать с версией отправки.</value>
+  </data>
+  <data name="InvalidManifestFormat_ErrorMessage" xml:space="preserve">
+    <value>Указанный формат манифеста недопустим.</value>
+  </data>
+  <data name="ManifestFormat_HelpText" xml:space="preserve">
+    <value>Формат выходных данных манифеста. По умолчанию используется "yaml".</value>
+  </data>
+  <data name="FormatNotSupportedForDefaultRepo_Error" xml:space="preserve">
+    <value>Формат не поддерживается. Репозиторий Диспетчер пакетов Windows сообщества принимает только отправки манифеста "yaml".</value>
+  </data>
+  <data name="Example_TokenCommand_ClearExistingToken" xml:space="preserve">
+    <value>Очистка кэшированного токена GitHub</value>
+  </data>
+  <data name="Example_TokenCommand_StoreNewToken" xml:space="preserve">
+    <value>Сохраните новый токен GitHub в локальном кэше</value>
+  </data>
+  <data name="UnchangedDisplayVersion_Warning" xml:space="preserve">
+    <value>Базовый манифест содержит параметр DisplayVersion, который не был обновлен. Используйте аргумент CLI --display-version или укажите версию в URL-адресе установщика.</value>
+  </data>
+  <data name="DisplayVersion_HelpText" xml:space="preserve">
+    <value>Версия, которая будет использоваться при обновлении поля отображаемой версии. Версия, указанная в аргументах URL-адреса установщика, будет иметь приоритет над этим значением.</value>
+  </data>
+  <data name="UsingDisplayVersion_Message" xml:space="preserve">
+    <value>Используется версия дисплея "{0}" для {1}</value>
+    <comment>{0} - will be replaced with the display version provided in the installer URL
+{1} - will be replaced by the installer URL</comment>
+  </data>
+  <data name="InstallerWithMultipleDisplayVersions_Warning" xml:space="preserve">
+    <value>Обнаружен один установщик с несколькими версиями дисплея. Winget-Create обновит только первую версию DisplayVersion для заданного установщика.</value>
+  </data>
+  <data name="CouldNotPopulateGitHubMetadata_Warning" xml:space="preserve">
+    <value>Не удалось заполнить метаданные манифеста через API GitHub.</value>
+  </data>
+  <data name="PopulatedGitHubMetadata_Message" xml:space="preserve">
+    <value>Обнаружен URL-адрес GitHub. CLI автоматически заполнил некоторые поля манифеста.</value>
+  </data>
+  <data name="ReleaseDate_HelpText" xml:space="preserve">
+    <value>Дата для использования при обновлении поля даты выпуска. Ожидаемый формат: "ГГГГ-ММ-ДД".</value>
+  </data>
+  <data name="ReleaseNotesUrl_HelpText" xml:space="preserve">
+    <value>URL-адрес, используемый при обновлении поля URL-адреса заметок о выпуске.</value>
+  </data>
+  <data name="RepairBehavior_KeywordDescription" xml:space="preserve">
+    <value>Метод восстановления</value>
+  </data>
+  <data name="Repair_KeywordDescription" xml:space="preserve">
+    <value>Значение, переданное установщику, команде ModifyPath ARP или команде uninstaller ARP для восстановления</value>
+  </data>
+  <data name="ArchiveBinariesDependOnPath_KeywordDescription" xml:space="preserve">
+    <value>Указывает, следует ли добавлять расположение установки непосредственно к переменной среды PATH. Применяется только к архиву, содержащему переносимые пакеты.</value>
+  </data>
+  <data name="ConfirmZippedBinary_Message" xml:space="preserve">
+    <value>Этот исполняемый файл зависит от DLL-библиотек или других файлов, которые находятся в ZIP-архиве?</value>
+  </data>
+  <data name="SyncForkFailed_Message" xml:space="preserve">
+    <value>Не удалось синхронизировать разветвленный репозиторий с вышестоящими фиксациями. Синхронизируйте развилку репозитория вручную и попробуйте снова.</value>
+  </data>
+  <data name="BranchMergeConflict_Message" xml:space="preserve">
+    <value>Не удалось синхронизировать вилку репозитория с вышестоящий из-за ошибки конфликт слияния. Устраните конфликты вручную и повторите попытку.</value>
+  </data>
+  <data name="DscCommand_HelpText" xml:space="preserve">
+    <value>Команды ресурсов DSC v3</value>
+  </data>
+  <data name="DscGet_HelpText" xml:space="preserve">
+    <value>Получить состояние ресурса</value>
+  </data>
+  <data name="DscSet_HelpText" xml:space="preserve">
+    <value>Задать состояние ресурса</value>
+  </data>
+  <data name="DscTest_HelpText" xml:space="preserve">
+    <value>Проверьте состояние ресурса</value>
+  </data>
+  <data name="DscExport_HelpText" xml:space="preserve">
+    <value>Получить все экземпляры состояния</value>
+  </data>
+  <data name="DscSchema_HelpText" xml:space="preserve">
+    <value>Схема выходных данных ресурса</value>
+  </data>
+  <data name="DscResourceName_HelpText" xml:space="preserve">
+    <value>Имя ресурса DSC для управления</value>
+  </data>
+  <data name="DscInput_HelpText" xml:space="preserve">
+    <value>Входные данные для ресурса DSC</value>
+  </data>
+  <data name="DscInputRequired_Message" xml:space="preserve">
+    <value>Для операции {0} DSC требуются входные данные</value>
+    <comment>{Locked="{0}"} {0} is replaced by the DSC operation name</comment>
+  </data>
+  <data name="DscResourceNameNotFound_Message" xml:space="preserve">
+    <value>Ресурс DSC не найден: {0}. Допустимые ресурсы: {1}</value>
+    <comment>{Locked="{0}", "{1}"} {0} is replaced by the DSC resource name, {1} is replaced by the list of valid resources</comment>
+  </data>
+  <data name="DscResourceOperationNotSpecified_Message" xml:space="preserve">
+    <value>Операция не указана. Используйте параметр --help для просмотра доступных операций.</value>
+  </data>
+  <data name="DscResourceOperationFailed_Message" xml:space="preserve">
+    <value>Сбой операции с ресурсом DSC</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionInDesiredState" xml:space="preserve">
+    <value>Указывает, находится ли экземпляр в желаемом состоянии</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionSettings" xml:space="preserve">
+    <value>Содержимое настроек</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionAction" xml:space="preserve">
+    <value>Действие, используемое для применения настроек</value>
+  </data>
+  <data name="AuthenticationType_KeywordDescription" xml:space="preserve">
+    <value>Тип используемой проверки подлинности</value>
+  </data>
+  <data name="Resource_KeywordDescription" xml:space="preserve">
+    <value>Ресурс, используемый для проверки подлинности Microsoft Entra ID</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_KeywordDescription" xml:space="preserve">
+    <value>Информация, необходимая для проверки подлинности Microsoft Entra ID</value>
+  </data>
+  <data name="Authentication_KeywordDescription" xml:space="preserve">
+    <value>Сведения о проверке подлинности для защищенных частных источников</value>
+  </data>
+  <data name="SkippingManifestValidation_Message" xml:space="preserve">
+    <value>Пропуск проверки манифеста. CLI может проверять только формат YAML. Проверка выходных данных вручную перед отправкой.</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" xml:space="preserve">
+    <value>Значение области для проверки подлинности Microsoft Entra ID</value>
+  </data>
+  <data name="DownloadProtocolNotSupported_Error" xml:space="preserve">
+    <value>Для скачивания поддерживаются только URL-адреса HTTPS. Чтобы разрешить URL-адреса HTTP, используйте параметр "--allow-unsecure-downloads".</value>
+  </data>
+  <data name="DownloadHttpsOnly_Error" xml:space="preserve">
+    <value>Без параметра "--allow-unsecure-downloads" поддерживаются только URL-адреса HTTPS.</value>
+  </data>
+  <data name="AllowUnsecureDownloads_HelpText" xml:space="preserve">
+    <value>Разрешить небезопасные скачивания (HTTP) для этой операции.</value>
   </data>
 </root>

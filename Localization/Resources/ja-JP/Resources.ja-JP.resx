@@ -237,7 +237,9 @@
     <value>GitHub ログインに失敗しました。</value>
   </data>
   <data name="GitHubToken_HelpText" xml:space="preserve">
-    <value>Windows パッケージマネージャーのリポジトリへの直接送信に使用される GitHub personal アクセストークン。トークンが指定されていない場合は、GitHub ログイン資格情報の入力を求めるツールが表示されます。</value>
+    <value>Windows パッケージ マネージャー リポジトリへの直接送信に使用される GitHub 個人用アクセス トークン。トークンが指定されていない場合、ツールは GitHub ログイン資格情報の入力を求めます。
+
+警告: この引数を使用すると、トークンがログに記録される可能性があります。https://aka.ms/winget-create-token を参照して、別のアプローチを検討してください。</value>
   </data>
   <data name="Heading" xml:space="preserve">
     <value>Windows パッケージ マネージャー マニフェスト作成者 v{0}</value>
@@ -312,11 +314,11 @@
   <data name="Name_KeywordDescription" xml:space="preserve">
     <value>パッケージ名 | 例: Visual Studio|</value>
   </data>
-  <data name="NewCommand_Description" xml:space="preserve">
+  <data name="NewCommand_PrePrompt_Header" xml:space="preserve">
     <value>ENTER を押して、 (既定の) 値の受け入れを含む各質問の値を送信します。</value>
   </data>
   <data name="NewCommand_Header" xml:space="preserve">
-    <value>このツールは、パッケージ マニフェストの作成に役立つ一連の質問を案内します。</value>
+    <value>このコマンドでは、パッケージ マニフェストの作成に役立つ一連の質問について案内します。</value>
   </data>
   <data name="NewCommand_HelpText" xml:space="preserve">
     <value>新しいマニフェストの生成に役立つ一連の質問を開始します</value>
@@ -325,13 +327,13 @@
     <value>指定されたパッケージ引数が正しいかどうかをチェックしてください。</value>
   </data>
   <data name="OutputDirectory_HelpText" xml:space="preserve">
-    <value>新しく作成されたマニフェストがローカルに保存される出力ディレクトリ</value>
+    <value>生成されたマニフェストをローカルに格納する出力ディレクトリ。</value>
   </data>
   <data name="PackageFamilyName_KeywordDescription" xml:space="preserve">
     <value>MSIX インストーラー パッケージのファミリ名</value>
   </data>
   <data name="PackageLocale_KeywordDescription" xml:space="preserve">
-    <value>パッケージのメタデータ ロケール</value>
+    <value>パッケージ メタデータ ロケール |例: en-US|</value>
   </data>
   <data name="PackageUrl_KeywordDescription" xml:space="preserve">
     <value>パッケージのホーム ページ</value>
@@ -540,7 +542,8 @@
     <value>詳細については、次の場所を参照してください: https://aka.ms/winget-create</value>
   </data>
   <data name="PrivacyStatement_HelpText" xml:space="preserve">
-    <value>プライバシーに関する声明: https://aka.ms/privacy</value>
+    <value>プライバシーに関する声明: {0}</value>
+    <comment>{0} - represents the privacy statement url</comment>
   </data>
   <data name="HttpResponseUnsuccessful_Error" xml:space="preserve">
     <value>HTTP 応答が失敗しました。状態コード: {0}</value>
@@ -652,6 +655,9 @@
   <data name="InvalidGitHubToken_Message" xml:space="preserve">
     <value>トークンが無効でした。新しい GitHub トークンを生成して、もう一度お試しください。</value>
   </data>
+  <data name="GitHubTokenWarning_Message" xml:space="preserve">
+    <value>警告: --token 引数を使用すると、トークンがログに記録される可能性があります。別の方法を検討 https://aka.ms/winget-create-token.</value>
+  </data>
   <data name="RateLimitExceeded_Message" xml:space="preserve">
     <value>GitHub API のレート制限を超えました。レート制限を延長するには、GitHub トークンに "-t" フラグを指定するか、"token --store" コマンドを使用して GitHub トークンを格納します。</value>
     <comment>'-t' refers to a command line switch argument
@@ -691,15 +697,12 @@
   <data name="MultipleMatchedInstaller_Error" xml:space="preserve">
     <value>URL から検出された {0} {1} インストーラーに対して複数の一致が見つかりました: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type
-
 {2} - will be replaced with the installer</comment>
   </data>
   <data name="UnmatchedInstaller_Error" xml:space="preserve">
     <value>URL から検出された {0} {1} インストーラーに一致するものが見つかりません: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type 
 {2} - will be replaced with the installer</comment>
   </data>
@@ -805,9 +808,9 @@
   <data name="MultipleArchitectureOverride_Error" xml:space="preserve">
     <value>複数のアーキテクチャが検出されました。オーバーライドに指定できるアーキテクチャは 1 つだけです。</value>
   </data>
-  <data name="UnableToParseOverride_Error" xml:space="preserve">
-    <value>指定されたオーバーライド {0} を解析できません。</value>
-    <comment>{0} - represents the override string that failed to parse.</comment>
+  <data name="UnableToParseArgument_Error" xml:space="preserve">
+    <value>指定された引数 {0} を解析できません。</value>
+    <comment>{0} - represents the url argument that failed to parse.</comment>
   </data>
   <data name="Example_UpdateCommand_OverrideArchitecture" xml:space="preserve">
     <value>インストーラーのアーキテクチャをオーバーライドする</value>
@@ -961,7 +964,7 @@
   <data name="NestedInstallerParsing_HelpText" xml:space="preserve">
     <value>入れ子になったインストーラー '{0}' を {1} から解析しています</value>
     <comment>{0} - will be replaced with RelativeFilePath of the nested installer
-    {1} - will be replaced by the InstallerUrl</comment>
+{1} - will be replaced by the InstallerUrl</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Error" xml:space="preserve">
     <value>入れ子になったインストーラーが zip アーカイブに見つかりません: {0}。対話型モードを使用して、このパッケージを更新してください。</value>
@@ -997,8 +1000,8 @@
   <data name="MultipleScopeOverride_Error" xml:space="preserve">
     <value>複数のスコープが検出されました。オーバーライドに指定できるスコープは 1 つだけです。</value>
   </data>
-  <data name="OverrideLimitExceeded_Error" xml:space="preserve">
-    <value>次のインストーラー URL に指定されたオーバーライドが多すぎます: {0}</value>
+  <data name="ArgumentLimitExceeded_Error" xml:space="preserve">
+    <value>次のインストーラー URL に指定された引数が多すぎます: {0}</value>
     <comment>{0} - represents the installer URL argument that the user is providing. The installer URL can be modified by appending '|scope|architecture' to override the detected values for that particular installer.</comment>
   </data>
   <data name="OverridingScope_Warning" xml:space="preserve">
@@ -1033,13 +1036,11 @@
   <data name="MultipleMatchingNestedInstallersFound_Error" xml:space="preserve">
     <value>{1} からの "{0}" に対して複数の一致が見つかりました。対話型モードを使用して、このパッケージを更新してください。</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="MultipleMatchingNestedInstallersFound_Warning" xml:space="preserve">
     <value>{1} から "{0}" に一致するものが複数あります。</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Warning" xml:space="preserve">
@@ -1105,9 +1106,7 @@
   <data name="VersionDoesNotExist_Error" xml:space="preserve">
     <value>Windows パッケージ マネージャー リポジトリに {1} のバージョン {0} が存在しません。</value>
     <comment>{0} - will be replaced with the package version
-
-{1} - will be replaced with the package ID
-</comment>
+{1} - will be replaced with the package ID</comment>
   </data>
   <data name="ReplaceVersion_HelpText" xml:space="preserve">
     <value>オプション。replace 引数と組み合わせて使用されるパッケージのバージョン。Windows パッケージ マネージャー リポジトリの古いバージョンのマニフェストを置き換えます。</value>
@@ -1120,5 +1119,365 @@
   </data>
   <data name="AutoReplacingPreviousVersion_Message" xml:space="preserve">
     <value>Vanity URL が検出されました。申請では、以前のバージョンが自動的に置き換えられます。</value>
+  </data>
+  <data name="SentenceBadFormatConversionErrorOption" xml:space="preserve">
+    <value>オプション '{0}' が正しくない形式で定義されています。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceBadFormatConversionErrorValue" xml:space="preserve">
+    <value>オプション名にバインドされていない値が正しくない形式で定義されています。</value>
+  </data>
+  <data name="SentenceBadFormatTokenError" xml:space="preserve">
+    <value>トークン '{0}' が認識されません。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line token</comment>
+  </data>
+  <data name="SentenceBadVerbSelectedError" xml:space="preserve">
+    <value>動詞 '{0}' が認識されません。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line verb</comment>
+  </data>
+  <data name="SentenceErrorsHeadingText" xml:space="preserve">
+    <value>エラー:</value>
+  </data>
+  <data name="SentenceHelpCommandTextOption" xml:space="preserve">
+    <value>このヘルプ画面を表示します。</value>
+  </data>
+  <data name="SentenceHelpCommandTextVerb" xml:space="preserve">
+    <value>特定のコマンドに関する詳細情報を表示します。</value>
+  </data>
+  <data name="SentenceMissingRequiredOptionError" xml:space="preserve">
+    <value>必要なオプション '{0}' が見つかりません。</value>
+    <comment>{0} - will be replaced with the required command-line option</comment>
+  </data>
+  <data name="SentenceMissingValueOptionError" xml:space="preserve">
+    <value>オプション '{0}' に値がありません。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceMutuallyExclusiveSetErrors" xml:space="preserve">
+    <value>オプション: {0} は {1} と互換性がありません。</value>
+    <comment>{0} - will be replaced with one or more provided command-line option(s)
+{1} - will be replaced with one or more provided command-line option(s)</comment>
+  </data>
+  <data name="SentenceNoVerbSelectedError" xml:space="preserve">
+    <value>動詞が選択されていません。</value>
+  </data>
+  <data name="SentenceOptionGroupWord" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="SentenceRepeatedOptionError" xml:space="preserve">
+    <value>オプション '{0}' が複数回定義されています。</value>
+    <comment>{0} - will be replaced with the repeated command-line option</comment>
+  </data>
+  <data name="SentenceRequiredWord" xml:space="preserve">
+    <value>必須。</value>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorOption" xml:space="preserve">
+    <value>シーケンス オプション '{0}' が、必要な数より少ないまたは多い項目で定義されています。</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorValue" xml:space="preserve">
+    <value>オプション名にバインドされていないシーケンス値が、必要な数より少ない項目で定義されています。</value>
+  </data>
+  <data name="SentenceSetValueExceptionError" xml:space="preserve">
+    <value>オプション '{0}' に値を設定中にエラーが発生しました: {1}</value>
+    <comment>{0} - will be replaced with the provided command-line option
+{1} - will be replaced with the provided value for the command-line option</comment>
+  </data>
+  <data name="SentenceUnknownOptionError" xml:space="preserve">
+    <value>オプション '{0}' が不明です。</value>
+    <comment>{0} - will be replaced with the unrecognized command-line option</comment>
+  </data>
+  <data name="SentenceUsageHeadingText" xml:space="preserve">
+    <value>使用法:</value>
+  </data>
+  <data name="SentenceVersionCommandText" xml:space="preserve">
+    <value>バージョン情報を表示します。</value>
+  </data>
+  <data name="SentenceMissingRequiredValueError" xml:space="preserve">
+    <value>オプション名にバインドされていない必要な値がありません。</value>
+  </data>
+  <data name="OperatingSystem_Info" xml:space="preserve">
+    <value>オペレーティング システム: {0}</value>
+    <comment>{0} - represents the version of the operating system installed on the user's machine</comment>
+  </data>
+  <data name="Path_Heading" xml:space="preserve">
+    <value>パス</value>
+  </data>
+  <data name="SystemArchitecture_Info" xml:space="preserve">
+    <value>システム アーキテクチャ: {0}</value>
+    <comment>{0} - represents the CPU architecture of the user's machine</comment>
+  </data>
+  <data name="WingetCreateDirectories_Heading" xml:space="preserve">
+    <value>Winget-ディレクトリの作成</value>
+  </data>
+  <data name="InstallerCache_Heading" xml:space="preserve">
+    <value>インストーラー キャッシュ</value>
+  </data>
+  <data name="Logs_Heading" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="UserSettings_Heading" xml:space="preserve">
+    <value>ユーザー設定</value>
+  </data>
+  <data name="Homepage_Heading" xml:space="preserve">
+    <value>ホーム ページ</value>
+  </data>
+  <data name="InfoCommand_HelpText" xml:space="preserve">
+    <value>ツールの一般情報を表示します</value>
+  </data>
+  <data name="LicenseAgreement_Heading" xml:space="preserve">
+    <value>使用許諾契約</value>
+  </data>
+  <data name="Links_Heading" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="PrivacyStatement_Heading" xml:space="preserve">
+    <value>プライバシーに関する声明</value>
+  </data>
+  <data name="ThirdPartyNotices_Heading" xml:space="preserve">
+    <value>サード パーティに関する通知</value>
+  </data>
+  <data name="CommandsAvailable_Message" xml:space="preserve">
+    <value>使用できるコマンドは次のとおりです:</value>
+  </data>
+  <data name="GenerateNewLocalePreview_Message" xml:space="preserve">
+    <value>作成されたロケールのプレビューを生成しています...</value>
+  </data>
+  <data name="AddAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>ロケール プロパティを追加しますか?</value>
+  </data>
+  <data name="CreateAnotherLocale_Message" xml:space="preserve">
+    <value>別のロケールを作成しますか?</value>
+  </data>
+  <data name="DefaultLocale_MenuItem" xml:space="preserve">
+    <value>既定のロケール</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForLatestVersion" xml:space="preserve">
+    <value>パッケージの最新バージョンの新しいロケールを追加する</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForSpecificVersion" xml:space="preserve">
+    <value>パッケージの特定のバージョンの新しいロケールを追加する</value>
+  </data>
+  <data name="Example_NewLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>新しいロケールを作成し、生成されたマニフェストを指定されたディレクトリに保存します</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>既存のロケールを更新し、生成されたマニフェストを指定されたディレクトリに保存します</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForLatestVersion" xml:space="preserve">
+    <value>パッケージの最新バージョンの既存のロケールを更新する</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForSpecificVersion" xml:space="preserve">
+    <value>パッケージの特定のバージョンの既存のロケールを更新する</value>
+  </data>
+  <data name="GenerateUpdatedLocalePreview_Message" xml:space="preserve">
+    <value>更新されたロケールのプレビューを生成しています...</value>
+  </data>
+  <data name="InvalidLocale_ErrorMessage" xml:space="preserve">
+    <value>無効なロケールです。有効な言語タグを入力してください。</value>
+  </data>
+  <data name="LocaleAlreadyExists_ErrorMessage" xml:space="preserve">
+    <value>入力ロケール "{0}" と一致するロケール マニフェストは既に存在します。既存のロケール マニフェストを更新するには、update-locale コマンドを使用します。</value>
+    <comment>{0} - represents the input package locale string</comment>
+  </data>
+  <data name="NewLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>新しいロケールを追加するパッケージのバージョン。</value>
+  </data>
+  <data name="SelectExistingLocale_Message" xml:space="preserve">
+    <value>既存のロケールを選択</value>
+  </data>
+  <data name="UpdateAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>追加のロケール プロパティを変更しますか?</value>
+  </data>
+  <data name="UpdateAnotherLocale_Message" xml:space="preserve">
+    <value>別のロケールを更新しますか?</value>
+  </data>
+  <data name="UpdateLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>ロケールを更新するパッケージのバージョン。</value>
+  </data>
+  <data name="NewLocaleCommand_HelpText" xml:space="preserve">
+    <value>新しいロケール マニフェストの生成に役立つ一連の質問を開始します</value>
+  </data>
+  <data name="ReferenceLocale_HelpText" xml:space="preserve">
+    <value>既定値の参照として使用される既存のロケール マニフェスト。指定しない場合、既定のロケール マニフェストが使用されます。</value>
+  </data>
+  <data name="UpdateLocaleCommand_HelpText" xml:space="preserve">
+    <value>既存のロケール マニフェストの更新に役立つ一連の質問を開始します</value>
+  </data>
+  <data name="ReferenceLocaleNotFound_Error" xml:space="preserve">
+    <value>参照ロケールがマニフェストに存在しません。</value>
+  </data>
+  <data name="FieldSetToValue_Message" xml:space="preserve">
+    <value>[{0}] の値は次のとおりです: {1}</value>
+    <comment>{0} - represents the name of the manifest field
+{1} - represents the value of the manifest field</comment>
+  </data>
+  <data name="UpdateLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>マニフェストを更新するパッケージ ロケール。指定しない場合、選択する既存のロケールの一覧を確認するメッセージが表示されます。</value>
+  </data>
+  <data name="NewLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>新しいマニフェストを作成するパッケージ ロケール。指定しない場合は、この値の入力を求めるメッセージが表示されます。</value>
+  </data>
+  <data name="LocaleDoesNotExist_Message" xml:space="preserve">
+    <value>入力ロケール "{0}" のマニフェストが存在しません。新しいロケール マニフェストを生成するには、new-locale コマンドを使用します。</value>
+    <comment>{0} - represents the package locale string</comment>
+  </data>
+  <data name="SwitchToNewLocaleFlow_Message" xml:space="preserve">
+    <value>代わりにロケール マニフェストを作成しますか?</value>
+  </data>
+  <data name="SwitchToUpdateLocaleFlow_Message" xml:space="preserve">
+    <value>代わりにロケール マニフェストを更新しますか?</value>
+  </data>
+  <data name="DownloadCommandProhibited_KeywordDescription" xml:space="preserve">
+    <value>インストーラーをオフライン インストール用にダウンロードすることを禁止するかどうかを示します</value>
+  </data>
+  <data name="NewLocaleCommand_Header" xml:space="preserve">
+    <value>このコマンドでは、新しいロケール マニフェストの生成に役立つ一連の質問について説明します。</value>
+  </data>
+  <data name="NewLocaleCommand_PrePrompt_Header" xml:space="preserve">
+    <value>Enter キーを押して、参照ロケール マニフェストからの (参照) 値の受け入れなど、各質問の値を送信します。</value>
+  </data>
+  <data name="SubmitFlagMissing_Warning" xml:space="preserve">
+    <value>送信引数が指定されました。--submit, -s フラグを含めましたか?</value>
+    <comment>'--submit, -s' refers to a command line switch argument</comment>
+  </data>
+  <data name="ReplacePackageIdDoesNotExist_Error" xml:space="preserve">
+    <value>置換操作を実行できません。パッケージ識別子 '{0}' がWindows パッケージ マネージャーリポジトリに存在しません。</value>
+    <comment>{0} - will be replaced with the ID of the package</comment>
+  </data>
+  <data name="ReplaceVersionEqualsSubmitVersion_ErrorMessage" xml:space="preserve">
+    <value>置換バージョンを送信バージョンと同じにすることはできません。</value>
+  </data>
+  <data name="InvalidManifestFormat_ErrorMessage" xml:space="preserve">
+    <value>指定されたマニフェスト形式が無効です。</value>
+  </data>
+  <data name="ManifestFormat_HelpText" xml:space="preserve">
+    <value>マニフェストの出力形式。既定値は "yaml" です。</value>
+  </data>
+  <data name="FormatNotSupportedForDefaultRepo_Error" xml:space="preserve">
+    <value>形式がサポートされていません。Windows パッケージ マネージャー コミュニティ リポジトリは、"yaml" マニフェストの送信のみを受け付けています。</value>
+  </data>
+  <data name="Example_TokenCommand_ClearExistingToken" xml:space="preserve">
+    <value>キャッシュされた GitHub トークンをクリアします</value>
+  </data>
+  <data name="Example_TokenCommand_StoreNewToken" xml:space="preserve">
+    <value>新しい GitHub トークンをローカル キャッシュに保存する</value>
+  </data>
+  <data name="UnchangedDisplayVersion_Warning" xml:space="preserve">
+    <value>基本マニフェストに、更新されていない DisplayVersion が含まれています。--display-version CLI 引数を使用するか、インストーラー URL にバージョンを指定してください。</value>
+  </data>
+  <data name="DisplayVersion_HelpText" xml:space="preserve">
+    <value>表示バージョン フィールドの更新時に使用するバージョン。インストーラーの URL 引数に指定されたバージョンがこの値より優先されます。</value>
+  </data>
+  <data name="UsingDisplayVersion_Message" xml:space="preserve">
+    <value>表示バージョン '{0}' を {1} に使用しています</value>
+    <comment>{0} - will be replaced with the display version provided in the installer URL
+{1} - will be replaced by the installer URL</comment>
+  </data>
+  <data name="InstallerWithMultipleDisplayVersions_Warning" xml:space="preserve">
+    <value>複数の表示バージョンを持つ単一インストーラーが検出されました。Winget-Create は、指定されたインストーラーの最初の DisplayVersion のみを更新します。</value>
+  </data>
+  <data name="CouldNotPopulateGitHubMetadata_Warning" xml:space="preserve">
+    <value>GitHub の API を使用してマニフェスト メタデータを事前設定できませんでした。</value>
+  </data>
+  <data name="PopulatedGitHubMetadata_Message" xml:space="preserve">
+    <value>GitHub URL が検出されました。CLI は、一部のマニフェスト フィールドに自動的に入力しました。</value>
+  </data>
+  <data name="ReleaseDate_HelpText" xml:space="preserve">
+    <value>リリース日フィールドを更新するときに使用する日付。必要な形式は "YYYY-MM-DD" です。</value>
+  </data>
+  <data name="ReleaseNotesUrl_HelpText" xml:space="preserve">
+    <value>リリース ノートの URL フィールドを更新するときに使用する URL。</value>
+  </data>
+  <data name="RepairBehavior_KeywordDescription" xml:space="preserve">
+    <value>修復メソッド</value>
+  </data>
+  <data name="Repair_KeywordDescription" xml:space="preserve">
+    <value>修復のためにインストーラー、ModifyPath ARP コマンド、またはアンインストーラー ARP コマンドに渡される値</value>
+  </data>
+  <data name="ArchiveBinariesDependOnPath_KeywordDescription" xml:space="preserve">
+    <value>インストール場所を PATH 環境変数に直接追加するかどうかを示します。移植可能なパッケージを含むアーカイブにのみ適用されます。</value>
+  </data>
+  <data name="ConfirmZippedBinary_Message" xml:space="preserve">
+    <value>この実行可能ファイルは DLL または zip アーカイブに存在する他のファイルに依存しますか?</value>
+  </data>
+  <data name="SyncForkFailed_Message" xml:space="preserve">
+    <value>フォークされたリポジトリをアップストリーム コミットと同期できませんでした。フォークを手動で同期してから、もう一度お試しください。</value>
+  </data>
+  <data name="BranchMergeConflict_Message" xml:space="preserve">
+    <value>マージの競合が原因で、フォークされたリポジトリをアップストリーム コミットと同期できませんでした。競合を手動で解決してから、もう一度お試しください。</value>
+  </data>
+  <data name="DscCommand_HelpText" xml:space="preserve">
+    <value>DSC v3 リソース コマンド</value>
+  </data>
+  <data name="DscGet_HelpText" xml:space="preserve">
+    <value>リソースの状態を取得する</value>
+  </data>
+  <data name="DscSet_HelpText" xml:space="preserve">
+    <value>リソースの状態を設定する</value>
+  </data>
+  <data name="DscTest_HelpText" xml:space="preserve">
+    <value>リソースの状態をテストする</value>
+  </data>
+  <data name="DscExport_HelpText" xml:space="preserve">
+    <value>すべての状態インスタンスを取得する</value>
+  </data>
+  <data name="DscSchema_HelpText" xml:space="preserve">
+    <value>リソースのスキーマを出力します</value>
+  </data>
+  <data name="DscResourceName_HelpText" xml:space="preserve">
+    <value>管理する DSC リソースの名前</value>
+  </data>
+  <data name="DscInput_HelpText" xml:space="preserve">
+    <value>DSC リソースの入力</value>
+  </data>
+  <data name="DscInputRequired_Message" xml:space="preserve">
+    <value>{0} DSC 操作の入力が必要です</value>
+    <comment>{Locked="{0}"} {0} is replaced by the DSC operation name</comment>
+  </data>
+  <data name="DscResourceNameNotFound_Message" xml:space="preserve">
+    <value>DSC リソースが見つかりません: {0}。有効なリソース: {1}</value>
+    <comment>{Locked="{0}", "{1}"} {0} is replaced by the DSC resource name, {1} is replaced by the list of valid resources</comment>
+  </data>
+  <data name="DscResourceOperationNotSpecified_Message" xml:space="preserve">
+    <value>エラー: 操作が指定されていません。--help を使用して、使用可能な操作を確認してください。</value>
+  </data>
+  <data name="DscResourceOperationFailed_Message" xml:space="preserve">
+    <value>DSC リソース操作に失敗しました</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionInDesiredState" xml:space="preserve">
+    <value>インスタンスが目的の状態であるかどうかを示します</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionSettings" xml:space="preserve">
+    <value>設定の内容</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionAction" xml:space="preserve">
+    <value>設定の適用に使用されるアクション</value>
+  </data>
+  <data name="AuthenticationType_KeywordDescription" xml:space="preserve">
+    <value>使用する認証の種類</value>
+  </data>
+  <data name="Resource_KeywordDescription" xml:space="preserve">
+    <value>Microsoft Entra ID 認証に使用するリソース</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_KeywordDescription" xml:space="preserve">
+    <value>Microsoft Entra Id 認証に必要な情報</value>
+  </data>
+  <data name="Authentication_KeywordDescription" xml:space="preserve">
+    <value>セキュリティで保護されたプライベート ソースの認証情報</value>
+  </data>
+  <data name="SkippingManifestValidation_Message" xml:space="preserve">
+    <value>マニフェストの検証をスキップしています。CLI は YAML 形式のみを検証できます。送信前に手動で出力を検証します。</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" xml:space="preserve">
+    <value>Microsoft Entra ID 認証のスコープ値</value>
+  </data>
+  <data name="DownloadProtocolNotSupported_Error" xml:space="preserve">
+    <value>ダウンロードでサポートされているのは HTTPS URL のみです。HTTP URL を許可するには、"--allow-unsecure-downloads" オプションを使用します。</value>
+  </data>
+  <data name="DownloadHttpsOnly_Error" xml:space="preserve">
+    <value>"--allow-unsecure-downloads" なしでサポートされているのは HTTPS URL のみです。</value>
+  </data>
+  <data name="AllowUnsecureDownloads_HelpText" xml:space="preserve">
+    <value>この操作に対して、セキュリティで保護されていないダウンロード (HTTP) を許可します。</value>
   </data>
 </root>

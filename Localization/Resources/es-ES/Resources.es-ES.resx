@@ -237,7 +237,9 @@
     <value>Error de inicio de sesión de GitHub.</value>
   </data>
   <data name="GitHubToken_HelpText" xml:space="preserve">
-    <value>Token de acceso personal de GitHub usado para el envío directo al repositorio del administrador de paquetes de Windows. Si no se proporciona ningún token, la herramienta le pedirá credenciales de inicio de sesión de GitHub.</value>
+    <value>Token de acceso personal de GitHub utilizado para el envío directo al repositorio del Administrador de paquetes de Windows. Si no se proporciona ningún token, la herramienta solicitará las credenciales de inicio de sesión de GitHub.
+
+Advertencia: El uso de este argumento puede resultar en que se registre el token. Considere un enfoque alternativo en https://aka.ms/winget-create-token.</value>
   </data>
   <data name="Heading" xml:space="preserve">
     <value>Creador de manifiesto de Administrador de paquetes de Windows v{0}</value>
@@ -312,11 +314,11 @@
   <data name="Name_KeywordDescription" xml:space="preserve">
     <value>El nombre del paquete |por ejemplo, Visual Studio|</value>
   </data>
-  <data name="NewCommand_Description" xml:space="preserve">
+  <data name="NewCommand_PrePrompt_Header" xml:space="preserve">
     <value>Presione Entrar para enviar el valor de cada pregunta, incluida la aceptación del valor (predeterminado).</value>
   </data>
   <data name="NewCommand_Header" xml:space="preserve">
-    <value>Esta herramienta le guiará a través de una serie de preguntas que le ayudarán a crear el manifiesto del paquete.</value>
+    <value>Este comando le guiará a través de una serie de preguntas para ayudarle a crear el manifiesto del paquete.</value>
   </data>
   <data name="NewCommand_HelpText" xml:space="preserve">
     <value>Inicia una serie de preguntas para ayudar a generar un nuevo manifiesto</value>
@@ -325,13 +327,13 @@
     <value>Compruebe si los argumentos del paquete proporcionados son correctos.</value>
   </data>
   <data name="OutputDirectory_HelpText" xml:space="preserve">
-    <value>Directorio de salida donde los manifiestos recién creados se guardarán localmente</value>
+    <value>Directorio de salida para almacenar localmente los manifiestos generados.</value>
   </data>
   <data name="PackageFamilyName_KeywordDescription" xml:space="preserve">
     <value>El nombre de familia del paquete del instalador de MSIX</value>
   </data>
   <data name="PackageLocale_KeywordDescription" xml:space="preserve">
-    <value>La configuración regional de metadatos del paquete</value>
+    <value>La configuración regional de metadatos del paquete |p. ej. en-US|</value>
   </data>
   <data name="PackageUrl_KeywordDescription" xml:space="preserve">
     <value>Página principal del paquete</value>
@@ -540,7 +542,8 @@
     <value>Encontrará más ayuda en: https://aka.ms/winget-create</value>
   </data>
   <data name="PrivacyStatement_HelpText" xml:space="preserve">
-    <value>Declaración de privacidad: https://aka.ms/privacy</value>
+    <value>Declaración de privacidad: {0}</value>
+    <comment>{0} - represents the privacy statement url</comment>
   </data>
   <data name="HttpResponseUnsuccessful_Error" xml:space="preserve">
     <value>La respuesta HTTP no se realizó correctamente. Código de estado: {0}</value>
@@ -652,6 +655,9 @@
   <data name="InvalidGitHubToken_Message" xml:space="preserve">
     <value>El token no era válido. Genere un nuevo token de GitHub y vuelva a intentarlo.</value>
   </data>
+  <data name="GitHubTokenWarning_Message" xml:space="preserve">
+    <value>Advertencia: el uso del argumento --token puede dar lugar a que se registre el token. Considere la posibilidad de usar un enfoque alternativo https://aka.ms/winget-create-token.</value>
+  </data>
   <data name="RateLimitExceeded_Message" xml:space="preserve">
     <value>Se superó el límite de velocidad de api de GitHub. Para ampliar el límite de velocidad, proporcione el token de GitHub con la marca "-t" o almacene uno mediante el comando "token --store".</value>
     <comment>'-t' refers to a command line switch argument
@@ -691,15 +697,12 @@
   <data name="MultipleMatchedInstaller_Error" xml:space="preserve">
     <value>Se encontraron varias coincidencias para {0} {1} instalador detectadas en la dirección URL: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type
-
 {2} - will be replaced with the installer</comment>
   </data>
   <data name="UnmatchedInstaller_Error" xml:space="preserve">
     <value>No se encontraron coincidencias para {0} {1} instalador detectado en la dirección URL: {2}</value>
     <comment>{0} - will be replaced with installer architecture
-
 {1} - will be replaced with the installer type 
 {2} - will be replaced with the installer</comment>
   </data>
@@ -805,9 +808,9 @@
   <data name="MultipleArchitectureOverride_Error" xml:space="preserve">
     <value>Se detectaron varias arquitecturas. Solo se puede especificar una arquitectura para una invalidación.</value>
   </data>
-  <data name="UnableToParseOverride_Error" xml:space="preserve">
-    <value>No se puede analizar la invalidación especificada {0}.</value>
-    <comment>{0} - represents the override string that failed to parse.</comment>
+  <data name="UnableToParseArgument_Error" xml:space="preserve">
+    <value>No se puede analizar el argumento especificado {0}.</value>
+    <comment>{0} - represents the url argument that failed to parse.</comment>
   </data>
   <data name="Example_UpdateCommand_OverrideArchitecture" xml:space="preserve">
     <value>Invalidar la arquitectura de un instalador</value>
@@ -961,7 +964,7 @@
   <data name="NestedInstallerParsing_HelpText" xml:space="preserve">
     <value>Analizando instalador anidado '{0}' desde {1}</value>
     <comment>{0} - will be replaced with RelativeFilePath of the nested installer
-    {1} - will be replaced by the InstallerUrl</comment>
+{1} - will be replaced by the InstallerUrl</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Error" xml:space="preserve">
     <value>No se encontró el instalador anidado en el archivo zip: {0}. Use el modo interactivo para actualizar este paquete.</value>
@@ -997,8 +1000,8 @@
   <data name="MultipleScopeOverride_Error" xml:space="preserve">
     <value>Se detectaron varios ámbitos. Solo se puede especificar un ámbito para una invalidación.</value>
   </data>
-  <data name="OverrideLimitExceeded_Error" xml:space="preserve">
-    <value>Se especificaron demasiadas invalidaciones para la siguiente dirección URL del instalador: {0}</value>
+  <data name="ArgumentLimitExceeded_Error" xml:space="preserve">
+    <value>Se especificaron demasiados argumentos para la siguiente dirección URL del instalador: {0}</value>
     <comment>{0} - represents the installer URL argument that the user is providing. The installer URL can be modified by appending '|scope|architecture' to override the detected values for that particular installer.</comment>
   </data>
   <data name="OverridingScope_Warning" xml:space="preserve">
@@ -1033,13 +1036,11 @@
   <data name="MultipleMatchingNestedInstallersFound_Error" xml:space="preserve">
     <value>Se encontraron varias coincidencias para "{0}" de {1}. Use el modo interactivo para actualizar este paquete.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="MultipleMatchingNestedInstallersFound_Warning" xml:space="preserve">
     <value>Se encontraron varias coincidencias para "{0}" en {1}.</value>
     <comment>{0} - will be replaced by the name of the nested installer file
-
 {1} - will be replaced by the name of the zip archive.</comment>
   </data>
   <data name="NestedInstallerFileNotFound_Warning" xml:space="preserve">
@@ -1105,9 +1106,7 @@
   <data name="VersionDoesNotExist_Error" xml:space="preserve">
     <value>La versión {0} no existe para {1} en el repositorio Administrador de paquetes de Windows.</value>
     <comment>{0} - will be replaced with the package version
-
-{1} - will be replaced with the package ID
-</comment>
+{1} - will be replaced with the package ID</comment>
   </data>
   <data name="ReplaceVersion_HelpText" xml:space="preserve">
     <value>Opcional. Versión del paquete usada junto con el argumento de reemplazo para reemplazar una versión anterior del manifiesto del repositorio de Administrador de paquetes de Windows.</value>
@@ -1120,5 +1119,365 @@
   </data>
   <data name="AutoReplacingPreviousVersion_Message" xml:space="preserve">
     <value>Dirección URL de vanidad detectada. El envío reemplazará automáticamente la versión anterior.</value>
+  </data>
+  <data name="SentenceBadFormatConversionErrorOption" xml:space="preserve">
+    <value>La opción '{0}' está definida con un formato incorrecto.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceBadFormatConversionErrorValue" xml:space="preserve">
+    <value>Un valor no enlazado al nombre de opción está definido con un formato incorrecto.</value>
+  </data>
+  <data name="SentenceBadFormatTokenError" xml:space="preserve">
+    <value>No se reconoce el token "{0}".</value>
+    <comment>{0} - will be replaced with the unrecognized command-line token</comment>
+  </data>
+  <data name="SentenceBadVerbSelectedError" xml:space="preserve">
+    <value>No se reconoce el verbo "{0}".</value>
+    <comment>{0} - will be replaced with the unrecognized command-line verb</comment>
+  </data>
+  <data name="SentenceErrorsHeadingText" xml:space="preserve">
+    <value>ERRORES:</value>
+  </data>
+  <data name="SentenceHelpCommandTextOption" xml:space="preserve">
+    <value>Mostrar esta pantalla de ayuda.</value>
+  </data>
+  <data name="SentenceHelpCommandTextVerb" xml:space="preserve">
+    <value>Mostrar más información sobre un comando específico.</value>
+  </data>
+  <data name="SentenceMissingRequiredOptionError" xml:space="preserve">
+    <value>Falta la opción requerida "{0}".</value>
+    <comment>{0} - will be replaced with the required command-line option</comment>
+  </data>
+  <data name="SentenceMissingValueOptionError" xml:space="preserve">
+    <value>La opción "{0}" no tiene valor.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceMutuallyExclusiveSetErrors" xml:space="preserve">
+    <value>Opciones: {0} no son compatibles con {1}.</value>
+    <comment>{0} - will be replaced with one or more provided command-line option(s)
+{1} - will be replaced with one or more provided command-line option(s)</comment>
+  </data>
+  <data name="SentenceNoVerbSelectedError" xml:space="preserve">
+    <value>No se ha seleccionado ningún verbo.</value>
+  </data>
+  <data name="SentenceOptionGroupWord" xml:space="preserve">
+    <value>Agrupar</value>
+  </data>
+  <data name="SentenceRepeatedOptionError" xml:space="preserve">
+    <value>La opción "{0}" se ha definido varias veces.</value>
+    <comment>{0} - will be replaced with the repeated command-line option</comment>
+  </data>
+  <data name="SentenceRequiredWord" xml:space="preserve">
+    <value>Obligatorio.</value>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorOption" xml:space="preserve">
+    <value>Una opción de secuencia '{0}' está definida con menos o más elementos de los necesarios.</value>
+    <comment>{0} - will be replaced with the provided command-line option</comment>
+  </data>
+  <data name="SentenceSequenceOutOfRangeErrorValue" xml:space="preserve">
+    <value>Un valor de secuencia no enlazado al nombre de opción está definido con menos elementos de los necesarios.</value>
+  </data>
+  <data name="SentenceSetValueExceptionError" xml:space="preserve">
+    <value>Error al establecer el valor en la opción "{0}": {1}</value>
+    <comment>{0} - will be replaced with the provided command-line option
+{1} - will be replaced with the provided value for the command-line option</comment>
+  </data>
+  <data name="SentenceUnknownOptionError" xml:space="preserve">
+    <value>La opción "{0}" es desconocida.</value>
+    <comment>{0} - will be replaced with the unrecognized command-line option</comment>
+  </data>
+  <data name="SentenceUsageHeadingText" xml:space="preserve">
+    <value>USO:</value>
+  </data>
+  <data name="SentenceVersionCommandText" xml:space="preserve">
+    <value>Mostrar información de la versión.</value>
+  </data>
+  <data name="SentenceMissingRequiredValueError" xml:space="preserve">
+    <value>Falta un valor necesario no enlazado al nombre de opción.</value>
+  </data>
+  <data name="OperatingSystem_Info" xml:space="preserve">
+    <value>Sistema operativo: {0}</value>
+    <comment>{0} - represents the version of the operating system installed on the user's machine</comment>
+  </data>
+  <data name="Path_Heading" xml:space="preserve">
+    <value>Ruta de acceso</value>
+  </data>
+  <data name="SystemArchitecture_Info" xml:space="preserve">
+    <value>Arquitectura del sistema: {0}</value>
+    <comment>{0} - represents the CPU architecture of the user's machine</comment>
+  </data>
+  <data name="WingetCreateDirectories_Heading" xml:space="preserve">
+    <value>Crear directorios Winget</value>
+  </data>
+  <data name="InstallerCache_Heading" xml:space="preserve">
+    <value>Caché del instalador</value>
+  </data>
+  <data name="Logs_Heading" xml:space="preserve">
+    <value>Registros</value>
+  </data>
+  <data name="UserSettings_Heading" xml:space="preserve">
+    <value>Configuración de usuario</value>
+  </data>
+  <data name="Homepage_Heading" xml:space="preserve">
+    <value>Página principal</value>
+  </data>
+  <data name="InfoCommand_HelpText" xml:space="preserve">
+    <value>Muestra información general de la herramienta</value>
+  </data>
+  <data name="LicenseAgreement_Heading" xml:space="preserve">
+    <value>Contrato de licencia</value>
+  </data>
+  <data name="Links_Heading" xml:space="preserve">
+    <value>Enlaces</value>
+  </data>
+  <data name="PrivacyStatement_Heading" xml:space="preserve">
+    <value>Declaración de privacidad</value>
+  </data>
+  <data name="ThirdPartyNotices_Heading" xml:space="preserve">
+    <value>Avisos de terceros</value>
+  </data>
+  <data name="CommandsAvailable_Message" xml:space="preserve">
+    <value>Los siguientes comandos están disponibles:</value>
+  </data>
+  <data name="GenerateNewLocalePreview_Message" xml:space="preserve">
+    <value>Generando una vista previa de las configuraciones regionales creadas...</value>
+  </data>
+  <data name="AddAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>¿Desea añadir propiedades de configuración regional adicionales?</value>
+  </data>
+  <data name="CreateAnotherLocale_Message" xml:space="preserve">
+    <value>¿Desea crear otra configuración regional?</value>
+  </data>
+  <data name="DefaultLocale_MenuItem" xml:space="preserve">
+    <value>Configuración regional predeterminada</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForLatestVersion" xml:space="preserve">
+    <value>Agregar una nueva configuración regional para la versión más reciente de un paquete</value>
+  </data>
+  <data name="Example_NewLocaleCommand_AddForSpecificVersion" xml:space="preserve">
+    <value>Agregar una nueva configuración regional para una versión específica de un paquete</value>
+  </data>
+  <data name="Example_NewLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Crear una nueva configuración regional y guardar los manifiestos generados en un directorio especificado</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_SaveToDirectory" xml:space="preserve">
+    <value>Actualizar la configuración regional existente y guardar los manifiestos generados en un directorio especificado</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForLatestVersion" xml:space="preserve">
+    <value>Actualizar la configuración regional existente para la última versión de un paquete</value>
+  </data>
+  <data name="Example_UpdateLocaleCommand_UpdateForSpecificVersion" xml:space="preserve">
+    <value>Actualizar la configuración regional existente para una versión específica de un paquete</value>
+  </data>
+  <data name="GenerateUpdatedLocalePreview_Message" xml:space="preserve">
+    <value>Generando una vista previa de las configuraciones regionales actualizadas...</value>
+  </data>
+  <data name="InvalidLocale_ErrorMessage" xml:space="preserve">
+    <value>Configuración regional no válida. Escriba una etiqueta de idioma válida.</value>
+  </data>
+  <data name="LocaleAlreadyExists_ErrorMessage" xml:space="preserve">
+    <value>Ya existe un manifiesto de configuración regional que coincide con la configuración regional de entrada "{0}". Use el comando update-locale para actualizar un manifiesto de configuración regional existente.</value>
+    <comment>{0} - represents the input package locale string</comment>
+  </data>
+  <data name="NewLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>Versión del paquete para el que se agregará una nueva configuración regional.</value>
+  </data>
+  <data name="SelectExistingLocale_Message" xml:space="preserve">
+    <value>Seleccionar una configuración regional existente</value>
+  </data>
+  <data name="UpdateAdditionalLocaleProperties_Message" xml:space="preserve">
+    <value>¿Desea modificar propiedades de configuración regional adicionales?</value>
+  </data>
+  <data name="UpdateAnotherLocale_Message" xml:space="preserve">
+    <value>¿Desea actualizar otra configuración regional?</value>
+  </data>
+  <data name="UpdateLocaleCommand_Version_HelpText" xml:space="preserve">
+    <value>Versión del paquete para el que se actualizará la configuración regional.</value>
+  </data>
+  <data name="NewLocaleCommand_HelpText" xml:space="preserve">
+    <value>Inicia una serie de preguntas para ayudar a generar un nuevo manifiesto de configuración regional</value>
+  </data>
+  <data name="ReferenceLocale_HelpText" xml:space="preserve">
+    <value>Manifiesto de configuración regional existente que se usará como referencia para los valores predeterminados. Si no se proporciona, se usará el manifiesto de configuración regional predeterminado.</value>
+  </data>
+  <data name="UpdateLocaleCommand_HelpText" xml:space="preserve">
+    <value>Inicia una serie de preguntas para ayudar a actualizar un manifiesto de configuración regional existente</value>
+  </data>
+  <data name="ReferenceLocaleNotFound_Error" xml:space="preserve">
+    <value>La configuración regional de referencia no existe en el manifiesto.</value>
+  </data>
+  <data name="FieldSetToValue_Message" xml:space="preserve">
+    <value>El valor de [{0}] es: {1}</value>
+    <comment>{0} - represents the name of the manifest field
+{1} - represents the value of the manifest field</comment>
+  </data>
+  <data name="UpdateLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>Configuración regional del paquete para la que se actualizará el manifiesto. Si no se proporciona, la herramienta le pedirá una lista de configuraciones regionales existentes entre las que elegir.</value>
+  </data>
+  <data name="NewLocaleCommand_Locale_HelpText" xml:space="preserve">
+    <value>Configuración regional del paquete para la que se creará un nuevo manifiesto. Si no se proporciona, la herramienta solicitará este valor.</value>
+  </data>
+  <data name="LocaleDoesNotExist_Message" xml:space="preserve">
+    <value>El manifiesto para la configuración regional de entrada "{0}" no existe. Use el comando new-locale para generar un nuevo manifiesto de configuración regional.</value>
+    <comment>{0} - represents the package locale string</comment>
+  </data>
+  <data name="SwitchToNewLocaleFlow_Message" xml:space="preserve">
+    <value>¿Desea crear el manifiesto de configuración regional en su lugar?</value>
+  </data>
+  <data name="SwitchToUpdateLocaleFlow_Message" xml:space="preserve">
+    <value>¿Desea actualizar el manifiesto de configuración regional en su lugar?</value>
+  </data>
+  <data name="DownloadCommandProhibited_KeywordDescription" xml:space="preserve">
+    <value>Indica si se prohíbe descargar el instalador para instalación sin conexión</value>
+  </data>
+  <data name="NewLocaleCommand_Header" xml:space="preserve">
+    <value>Este comando le guiará a través de una serie de preguntas para ayudar a generar un nuevo manifiesto de configuración regional.</value>
+  </data>
+  <data name="NewLocaleCommand_PrePrompt_Header" xml:space="preserve">
+    <value>Presione ENTRAR para enviar el valor de cada pregunta, incluida la aceptación del valor (referencia) del manifiesto de configuración regional de referencia.</value>
+  </data>
+  <data name="SubmitFlagMissing_Warning" xml:space="preserve">
+    <value>Se proporcionaron argumentos de envío. ¿Olvidó incluir la marca --submit, -s?</value>
+    <comment>'--submit, -s' refers to a command line switch argument</comment>
+  </data>
+  <data name="ReplacePackageIdDoesNotExist_Error" xml:space="preserve">
+    <value>No se puede realizar la operación de reemplazo. El identificador de paquete '{0}' no existe en el repositorio Administrador de paquetes de Windows.</value>
+    <comment>{0} - will be replaced with the ID of the package</comment>
+  </data>
+  <data name="ReplaceVersionEqualsSubmitVersion_ErrorMessage" xml:space="preserve">
+    <value>La versión de reemplazo no puede ser igual a la versión de envío.</value>
+  </data>
+  <data name="InvalidManifestFormat_ErrorMessage" xml:space="preserve">
+    <value>El formato de manifiesto proporcionado no es válido.</value>
+  </data>
+  <data name="ManifestFormat_HelpText" xml:space="preserve">
+    <value>Formato de salida del manifiesto. El valor predeterminado es "yaml".</value>
+  </data>
+  <data name="FormatNotSupportedForDefaultRepo_Error" xml:space="preserve">
+    <value>Formato no admitido. El repositorio de Administrador de paquetes de Windows Community solo acepta envíos de manifiestos "yaml".</value>
+  </data>
+  <data name="Example_TokenCommand_ClearExistingToken" xml:space="preserve">
+    <value>Borrar el token de GitHub en caché</value>
+  </data>
+  <data name="Example_TokenCommand_StoreNewToken" xml:space="preserve">
+    <value>Almacenar un nuevo token de GitHub en la memoria caché local</value>
+  </data>
+  <data name="UnchangedDisplayVersion_Warning" xml:space="preserve">
+    <value>El manifiesto base contiene DisplayVersion que no se ha actualizado. Use el argumento de la CLI --display-version o proporcione la versión en la dirección URL del instalador.</value>
+  </data>
+  <data name="DisplayVersion_HelpText" xml:space="preserve">
+    <value>Versión que se usará al actualizar el campo de versión para mostrar. La versión proporcionada en los argumentos de dirección URL del instalador tendrá prioridad sobre este valor.</value>
+  </data>
+  <data name="UsingDisplayVersion_Message" xml:space="preserve">
+    <value>Usando la versión para mostrar '{0}' para {1}</value>
+    <comment>{0} - will be replaced with the display version provided in the installer URL
+{1} - will be replaced by the installer URL</comment>
+  </data>
+  <data name="InstallerWithMultipleDisplayVersions_Warning" xml:space="preserve">
+    <value>Se ha detectado un instalador único con varias versiones de visualización. Winget-Create solo actualizará la primera DisplayVersion de un instalador determinado.</value>
+  </data>
+  <data name="CouldNotPopulateGitHubMetadata_Warning" xml:space="preserve">
+    <value>No se pudieron rellenar los metadatos del manifiesto a través de la API de GitHub.</value>
+  </data>
+  <data name="PopulatedGitHubMetadata_Message" xml:space="preserve">
+    <value>Dirección URL de GitHub detectada. La CLI ha rellenado automáticamente algunos campos del manifiesto.</value>
+  </data>
+  <data name="ReleaseDate_HelpText" xml:space="preserve">
+    <value>Fecha que se usará al actualizar el campo de fecha de lanzamiento. El formato esperado es "AAAA-MM-DD".</value>
+  </data>
+  <data name="ReleaseNotesUrl_HelpText" xml:space="preserve">
+    <value>Dirección URL que se usará al actualizar el campo de dirección URL de las notas de la versión.</value>
+  </data>
+  <data name="RepairBehavior_KeywordDescription" xml:space="preserve">
+    <value>El método de reparación</value>
+  </data>
+  <data name="Repair_KeywordDescription" xml:space="preserve">
+    <value>Valor pasado al instalador, al comando ARP ModifyPath o al comando ARP del desinstalador para una reparación.</value>
+  </data>
+  <data name="ArchiveBinariesDependOnPath_KeywordDescription" xml:space="preserve">
+    <value>Indica si la ubicación de instalación se debe agregar directamente a la variable de entorno PATH. Solo se aplica a un archivo que contenga paquetes portátiles.</value>
+  </data>
+  <data name="ConfirmZippedBinary_Message" xml:space="preserve">
+    <value>¿Este ejecutable depende de archivos DLL o de otros archivos presentes en el archivo zip?</value>
+  </data>
+  <data name="SyncForkFailed_Message" xml:space="preserve">
+    <value>No se pudo sincronizar el repositorio bifurcado con las confirmaciones ascendentes. Sincronice la bifurcación manualmente e inténtelo de nuevo.</value>
+  </data>
+  <data name="BranchMergeConflict_Message" xml:space="preserve">
+    <value>No se pudo sincronizar el repositorio bifurcado con las confirmaciones ascendentes debido a un conflicto de fusión mediante combinación. Resuelva los conflictos manualmente e inténtelo de nuevo.</value>
+  </data>
+  <data name="DscCommand_HelpText" xml:space="preserve">
+    <value>Comandos de recursos de DSC v3</value>
+  </data>
+  <data name="DscGet_HelpText" xml:space="preserve">
+    <value>Obtener el estado del recurso</value>
+  </data>
+  <data name="DscSet_HelpText" xml:space="preserve">
+    <value>Establecer el estado del recurso</value>
+  </data>
+  <data name="DscTest_HelpText" xml:space="preserve">
+    <value>Probar el estado del recurso</value>
+  </data>
+  <data name="DscExport_HelpText" xml:space="preserve">
+    <value>Obtener todas las instancias de estado</value>
+  </data>
+  <data name="DscSchema_HelpText" xml:space="preserve">
+    <value>Esquema de salida del recurso</value>
+  </data>
+  <data name="DscResourceName_HelpText" xml:space="preserve">
+    <value>Nombre del recurso dsc que se va a administrar</value>
+  </data>
+  <data name="DscInput_HelpText" xml:space="preserve">
+    <value>Entrada para el recurso DSC</value>
+  </data>
+  <data name="DscInputRequired_Message" xml:space="preserve">
+    <value>Se requiere la entrada para la operación de DSC de {0}.</value>
+    <comment>{Locked="{0}"} {0} is replaced by the DSC operation name</comment>
+  </data>
+  <data name="DscResourceNameNotFound_Message" xml:space="preserve">
+    <value>Recurso DSC no encontrado: {0}. Recursos válidos: {1}</value>
+    <comment>{Locked="{0}", "{1}"} {0} is replaced by the DSC resource name, {1} is replaced by the list of valid resources</comment>
+  </data>
+  <data name="DscResourceOperationNotSpecified_Message" xml:space="preserve">
+    <value>No se especificó ninguna operación. Utilice --help para ver las operaciones disponibles.</value>
+  </data>
+  <data name="DscResourceOperationFailed_Message" xml:space="preserve">
+    <value>La operación del recurso DSC ha fallado</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionInDesiredState" xml:space="preserve">
+    <value>Indica si una instancia se encuentra en el estado deseado</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionSettings" xml:space="preserve">
+    <value>Contenido de la configuración</value>
+  </data>
+  <data name="DscResourcePropertyDescriptionAction" xml:space="preserve">
+    <value>La acción utilizada para aplicar la configuración</value>
+  </data>
+  <data name="AuthenticationType_KeywordDescription" xml:space="preserve">
+    <value>Tipo de autenticación a utilizar</value>
+  </data>
+  <data name="Resource_KeywordDescription" xml:space="preserve">
+    <value>Recurso que se utilizará para la autenticación de Microsoft Entra ID</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_KeywordDescription" xml:space="preserve">
+    <value>Información necesaria para la autenticación de Microsoft Entra ID</value>
+  </data>
+  <data name="Authentication_KeywordDescription" xml:space="preserve">
+    <value>Información de autenticación para fuentes privadas seguras</value>
+  </data>
+  <data name="SkippingManifestValidation_Message" xml:space="preserve">
+    <value>Omitiendo validación del manifiesto. La CLI solo puede validar el formato YAML. Valide la salida manualmente antes del envío.</value>
+  </data>
+  <data name="MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription" xml:space="preserve">
+    <value>Valor de ámbito para la autenticación de Microsoft Entra ID</value>
+  </data>
+  <data name="DownloadProtocolNotSupported_Error" xml:space="preserve">
+    <value>Solo se admiten direcciones URL HTTPS para las descargas. Use la opción "--allow-unsecure-downloads" para permitir direcciones URL HTTP.</value>
+  </data>
+  <data name="DownloadHttpsOnly_Error" xml:space="preserve">
+    <value>Solo se admiten direcciones URL HTTPS sin "--allow-unsecure-downloads".</value>
+  </data>
+  <data name="AllowUnsecureDownloads_HelpText" xml:space="preserve">
+    <value>Permitir descargas no seguras (HTTP) para esta operación.</value>
   </data>
 </root>

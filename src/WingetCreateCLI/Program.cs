@@ -25,8 +25,9 @@ namespace Microsoft.WingetCreateCLI
         private static async Task<int> Main(string[] args)
         {
             Logger.Initialize();
-            UserSettings.FirstRunTelemetryConsent();
             TelemetryEventListener.EventListener.IsTelemetryEnabled();
+            SentenceBuilder.Factory = () => new LocalizableSentenceBuilder();
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
             string arguments = string.Join(' ', Environment.GetCommandLineArgs());
             Logger.Trace($"Command line args: {arguments}");
@@ -35,22 +36,26 @@ namespace Microsoft.WingetCreateCLI
             {
                 config.HelpWriter = null;
                 config.CaseSensitive = false;
+                config.CaseInsensitiveEnumValues = true;
             });
 
             var types = new Type[]
             {
                 typeof(NewCommand),
                 typeof(UpdateCommand),
+                typeof(NewLocaleCommand),
+                typeof(UpdateLocaleCommand),
                 typeof(SubmitCommand),
                 typeof(SettingsCommand),
                 typeof(TokenCommand),
                 typeof(CacheCommand),
                 typeof(ShowCommand),
+                typeof(InfoCommand),
+                typeof(DscCommand),
             };
             var parserResult = myParser.ParseArguments(args, types);
 
             BaseCommand command = parserResult.MapResult(c => c as BaseCommand, err => null);
-
             if (command == null)
             {
                 DisplayHelp(parserResult as NotParsed<object>);
@@ -58,9 +63,22 @@ namespace Microsoft.WingetCreateCLI
                 return args.Any() ? 1 : 0;
             }
 
-            if (command is not SettingsCommand && command is not CacheCommand)
+            if (command is not DscCommand)
             {
-                // Do not load github client for settings or cache command.
+                // For DSC commands, we do not want to display the header to
+                // ensure the output is a valid JSON.
+                UserSettings.FirstRunTelemetryConsent();
+            }
+
+            // If the user has provided a token via the command line, warn them that it may be logged
+            if (!string.IsNullOrEmpty(command.GitHubToken))
+            {
+                Logger.WarnLocalized(nameof(Resources.GitHubTokenWarning_Message));
+            }
+
+            // Do not load github client for commands that do not deal with a GitHub token.
+            if (command.AcceptsGitHubToken)
+            {
                 if (await command.LoadGitHubClient())
                 {
                     try
@@ -70,7 +88,7 @@ namespace Microsoft.WingetCreateCLI
                         if (trimmedVersion != Utils.GetEntryAssemblyVersion())
                         {
                             Logger.WarnLocalized(nameof(Resources.OutdatedVersionNotice_Message));
-                            Logger.WarnLocalized(nameof(Resources.GetLatestVersion_Message), latestVersion, "https://github.com/microsoft/winget-create/releases");
+                            Logger.WarnLocalized(nameof(Resources.GetLatestVersion_Message), latestVersion, Constants.GitHubReleasesUrl);
                             Logger.WarnLocalized(nameof(Resources.UpgradeUsingWinget_Message));
                             Console.WriteLine();
                         }
@@ -92,8 +110,29 @@ namespace Microsoft.WingetCreateCLI
 
             try
             {
+                Serialization.SetManifestSerializer(command.Format.ToString());
+            }
+            catch (ArgumentException ex)
+            {
+                Logger.ErrorLocalized(nameof(Resources.InvalidManifestFormat_ErrorMessage));
+                TelemetryManager.Log.WriteEvent(new GlobalExceptionEvent
+                {
+                    ExceptionType = ex.GetType().ToString(),
+                    ErrorMessage = ex.Message,
+                    StackTrace = ex.StackTrace,
+                });
+                return 1;
+            }
+
+            try
+            {
                 WingetCreateCore.Serialization.ProducedBy = string.Join(" ", Constants.ProgramName, Utils.GetEntryAssemblyVersion());
                 return await command.Execute() ? 0 : 1;
+            }
+            catch (ArgumentException)
+            {
+                Logger.ErrorLocalized(nameof(Resources.InvalidManifestFormat_ErrorMessage));
+                return 1;
             }
             catch (Exception ex)
             {
@@ -112,7 +151,7 @@ namespace Microsoft.WingetCreateCLI
                 if (!UserSettings.CleanUpDisabled)
                 {
                     Common.CleanUpFilesOlderThan(PackageParser.InstallerDownloadPath, UserSettings.CleanUpDays);
-                    Common.CleanUpFilesOlderThan(Path.Combine(Common.LocalAppStatePath, "DiagOutputDir"), UserSettings.CleanUpDays);
+                    Common.CleanUpFilesOlderThan(Path.Combine(Common.LocalAppStatePath, Constants.DiagnosticOutputDirectoryFolderName), UserSettings.CleanUpDays);
                 }
             }
         }
@@ -125,11 +164,13 @@ namespace Microsoft.WingetCreateCLI
                 {
                     h.AddDashesToOption = true;
                     h.AdditionalNewLineAfterOption = false;
-                    h.Heading = string.Format(Resources.Heading, Utils.GetEntryAssemblyVersion()) + Environment.NewLine;
+                    h.Heading = string.Format(Resources.Heading, Utils.GetEntryAssemblyVersion());
                     h.Copyright = Constants.MicrosoftCopyright;
                     h.AddNewLineBetweenHelpSections = true;
                     h.AddPreOptionsLine(Resources.AppDescription_HelpText);
-                    h.AddPostOptionsLines(new string[] { Resources.MoreHelp_HelpText, Resources.PrivacyStatement_HelpText });
+                    h.AddPreOptionsLine(Environment.NewLine);
+                    h.AddPreOptionsLine(Resources.CommandsAvailable_Message);
+                    h.AddPostOptionsLines(new string[] { Resources.MoreHelp_HelpText, string.Format(Resources.PrivacyStatement_HelpText, Constants.PrivacyStatementUrl) });
                     h.MaximumDisplayWidth = 100;
                     h.AutoHelp = false;
                     h.AutoVersion = false;

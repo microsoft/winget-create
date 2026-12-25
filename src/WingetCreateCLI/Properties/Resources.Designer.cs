@@ -70,6 +70,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Would you like to add additional locale properties?.
+        /// </summary>
+        public static string AddAdditionalLocaleProperties_Message {
+            get {
+                return ResourceManager.GetString("AddAdditionalLocaleProperties_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Additional metadata needed for installer from {0}.
         /// </summary>
         public static string AdditionalMetadataNeeded_Message {
@@ -160,6 +169,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Allow unsecure downloads (HTTP) for this operation..
+        /// </summary>
+        public static string AllowUnsecureDownloads_HelpText {
+            get {
+                return ResourceManager.GetString("AllowUnsecureDownloads_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The manifest creation command line utility generates manifest for submitting apps to the Windows Package Manager repo..
         /// </summary>
         public static string AppDescription_HelpText {
@@ -214,6 +232,42 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Indicates whether the install location should be added directly to the PATH environment variable. Only applies to an archive containing portable packages..
+        /// </summary>
+        public static string ArchiveBinariesDependOnPath_KeywordDescription {
+            get {
+                return ResourceManager.GetString("ArchiveBinariesDependOnPath_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many arguments specified for the following installer URL: {0}.
+        /// </summary>
+        public static string ArgumentLimitExceeded_Error {
+            get {
+                return ResourceManager.GetString("ArgumentLimitExceeded_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Authentication information for secured private sources.
+        /// </summary>
+        public static string Authentication_KeywordDescription {
+            get {
+                return ResourceManager.GetString("Authentication_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The type of authentication to use.
+        /// </summary>
+        public static string AuthenticationType_KeywordDescription {
+            get {
+                return ResourceManager.GetString("AuthenticationType_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The package author.
         /// </summary>
         public static string Author_KeywordDescription {
@@ -237,6 +291,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string Back_MenuItem {
             get {
                 return ResourceManager.GetString("Back_MenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The forked repository could not be synced with the upstream commits due to a merge conflict. Resolve conflicts manually and try again..
+        /// </summary>
+        public static string BranchMergeConflict_Message {
+            get {
+                return ResourceManager.GetString("BranchMergeConflict_Message", resourceCulture);
             }
         }
         
@@ -322,6 +385,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The following commands are available:.
+        /// </summary>
+        public static string CommandsAvailable_Message {
+            get {
+                return ResourceManager.GetString("CommandsAvailable_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please ensure that the updated manifest you are submitting is different from the existing package..
         /// </summary>
         public static string CompareUpdatedManifestWithExisting_Message {
@@ -358,6 +430,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Does this executable depend on DLLs or any other files present in the zip archive?.
+        /// </summary>
+        public static string ConfirmZippedBinary_Message {
+            get {
+                return ResourceManager.GetString("ConfirmZippedBinary_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The package copyright.
         /// </summary>
         public static string Copyright_KeywordDescription {
@@ -372,6 +453,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string CopyrightUrl_KeywordDescription {
             get {
                 return ResourceManager.GetString("CopyrightUrl_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not populate manifest metadata through GitHub&apos;s API..
+        /// </summary>
+        public static string CouldNotPopulateGitHubMetadata_Warning {
+            get {
+                return ResourceManager.GetString("CouldNotPopulateGitHubMetadata_Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Would you like to create another locale?.
+        /// </summary>
+        public static string CreateAnotherLocale_Message {
+            get {
+                return ResourceManager.GetString("CreateAnotherLocale_Message", resourceCulture);
             }
         }
         
@@ -399,6 +498,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string DefaultLocale_KeywordDescription {
             get {
                 return ResourceManager.GetString("DefaultLocale_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default locale.
+        /// </summary>
+        public static string DefaultLocale_MenuItem {
+            get {
+                return ResourceManager.GetString("DefaultLocale_MenuItem", resourceCulture);
             }
         }
         
@@ -547,6 +655,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Version to be used when updating the display version field. Version provided in the installer URL arguments will take precedence over this value..
+        /// </summary>
+        public static string DisplayVersion_HelpText {
+            get {
+                return ResourceManager.GetString("DisplayVersion_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The DisplayVersion registry value.
         /// </summary>
         public static string DisplayVersion_KeywordDescription {
@@ -601,6 +718,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Indicates whether the installer is prohibited from being downloaded for offline installation.
+        /// </summary>
+        public static string DownloadCommandProhibited_KeywordDescription {
+            get {
+                return ResourceManager.GetString("DownloadCommandProhibited_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to complete the download request as the connection has timed out. Please verify your installer URL and try again..
         /// </summary>
         public static string DownloadConnectionTimeout_Error {
@@ -628,11 +754,164 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only HTTPS URLs are supported without &quot;--allow-unsecure-downloads&quot;..
+        /// </summary>
+        public static string DownloadHttpsOnly_Error {
+            get {
+                return ResourceManager.GetString("DownloadHttpsOnly_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Downloading and parsing: {0}....
         /// </summary>
         public static string DownloadInstaller_Message {
             get {
                 return ResourceManager.GetString("DownloadInstaller_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only HTTPS URLs are supported for downloads. Use the &quot;--allow-unsecure-downloads&quot; option to allow HTTP URLs..
+        /// </summary>
+        public static string DownloadProtocolNotSupported_Error {
+            get {
+                return ResourceManager.GetString("DownloadProtocolNotSupported_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DSC v3 resource commands.
+        /// </summary>
+        public static string DscCommand_HelpText {
+            get {
+                return ResourceManager.GetString("DscCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get all state instances.
+        /// </summary>
+        public static string DscExport_HelpText {
+            get {
+                return ResourceManager.GetString("DscExport_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get the resource state.
+        /// </summary>
+        public static string DscGet_HelpText {
+            get {
+                return ResourceManager.GetString("DscGet_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The input for the DSC resource.
+        /// </summary>
+        public static string DscInput_HelpText {
+            get {
+                return ResourceManager.GetString("DscInput_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The input for the {0} DSC operation is required.
+        /// </summary>
+        public static string DscInputRequired_Message {
+            get {
+                return ResourceManager.GetString("DscInputRequired_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name of the DSC resource to manage.
+        /// </summary>
+        public static string DscResourceName_HelpText {
+            get {
+                return ResourceManager.GetString("DscResourceName_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DSC resource not found: {0}. Valid resources: {1}.
+        /// </summary>
+        public static string DscResourceNameNotFound_Message {
+            get {
+                return ResourceManager.GetString("DscResourceNameNotFound_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DSC resource operation failed.
+        /// </summary>
+        public static string DscResourceOperationFailed_Message {
+            get {
+                return ResourceManager.GetString("DscResourceOperationFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No operation specified. Use --help to see available operations..
+        /// </summary>
+        public static string DscResourceOperationNotSpecified_Message {
+            get {
+                return ResourceManager.GetString("DscResourceOperationNotSpecified_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The action used to apply the settings.
+        /// </summary>
+        public static string DscResourcePropertyDescriptionAction {
+            get {
+                return ResourceManager.GetString("DscResourcePropertyDescriptionAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Indicates whether an instance is in the desired state.
+        /// </summary>
+        public static string DscResourcePropertyDescriptionInDesiredState {
+            get {
+                return ResourceManager.GetString("DscResourcePropertyDescriptionInDesiredState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The settings content.
+        /// </summary>
+        public static string DscResourcePropertyDescriptionSettings {
+            get {
+                return ResourceManager.GetString("DscResourcePropertyDescriptionSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Outputs schema of the resource.
+        /// </summary>
+        public static string DscSchema_HelpText {
+            get {
+                return ResourceManager.GetString("DscSchema_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set the resource state.
+        /// </summary>
+        public static string DscSet_HelpText {
+            get {
+                return ResourceManager.GetString("DscSet_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test the resource state.
+        /// </summary>
+        public static string DscTest_HelpText {
+            get {
+                return ResourceManager.GetString("DscTest_HelpText", resourceCulture);
             }
         }
         
@@ -727,6 +1006,33 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add a new locale for the latest version of a package.
+        /// </summary>
+        public static string Example_NewLocaleCommand_AddForLatestVersion {
+            get {
+                return ResourceManager.GetString("Example_NewLocaleCommand_AddForLatestVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a new locale for a specific version of a package.
+        /// </summary>
+        public static string Example_NewLocaleCommand_AddForSpecificVersion {
+            get {
+                return ResourceManager.GetString("Example_NewLocaleCommand_AddForSpecificVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create a new locale and save the generated manifests to a specified directory.
+        /// </summary>
+        public static string Example_NewLocaleCommand_SaveToDirectory {
+            get {
+                return ResourceManager.GetString("Example_NewLocaleCommand_SaveToDirectory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show the latest manifest of an existing package from the Windows Package Manager repo.
         /// </summary>
         public static string Example_ShowCommand_DisplayLatestManifest {
@@ -759,6 +1065,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string Example_SubmitCommand_SubmitLocalManifest {
             get {
                 return ResourceManager.GetString("Example_SubmitCommand_SubmitLocalManifest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear the cached GitHub token.
+        /// </summary>
+        public static string Example_TokenCommand_ClearExistingToken {
+            get {
+                return ResourceManager.GetString("Example_TokenCommand_ClearExistingToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store a new GitHub token in your local cache.
+        /// </summary>
+        public static string Example_TokenCommand_StoreNewToken {
+            get {
+                return ResourceManager.GetString("Example_TokenCommand_StoreNewToken", resourceCulture);
             }
         }
         
@@ -808,6 +1132,33 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Update existing locale and save the generated manifests to a specified directory.
+        /// </summary>
+        public static string Example_UpdateLocaleCommand_SaveToDirectory {
+            get {
+                return ResourceManager.GetString("Example_UpdateLocaleCommand_SaveToDirectory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update existing locale for the latest version of a package.
+        /// </summary>
+        public static string Example_UpdateLocaleCommand_UpdateForLatestVersion {
+            get {
+                return ResourceManager.GetString("Example_UpdateLocaleCommand_UpdateForLatestVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update existing locale for a specific version of a package.
+        /// </summary>
+        public static string Example_UpdateLocaleCommand_UpdateForSpecificVersion {
+            get {
+                return ResourceManager.GetString("Example_UpdateLocaleCommand_UpdateForSpecificVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The excluded installer target markets.
         /// </summary>
         public static string ExcludedMarkets_KeywordDescription {
@@ -840,6 +1191,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string ExternalDependencies_KeywordDescription {
             get {
                 return ResourceManager.GetString("ExternalDependencies_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [{0}] value is: {1}.
+        /// </summary>
+        public static string FieldSetToValue_Message {
+            get {
+                return ResourceManager.GetString("FieldSetToValue_Message", resourceCulture);
             }
         }
         
@@ -898,6 +1258,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Format not supported. The Windows Package Manager Community repository accepts only &quot;yaml&quot; manifest submissions..
+        /// </summary>
+        public static string FormatNotSupportedForDefaultRepo_Error {
+            get {
+                return ResourceManager.GetString("FormatNotSupportedForDefaultRepo_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Generating a preview of your manifests....
         /// </summary>
         public static string GenerateManifestPreview_Message {
@@ -907,11 +1276,29 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Generating a preview of the created locale(s).....
+        /// </summary>
+        public static string GenerateNewLocalePreview_Message {
+            get {
+                return ResourceManager.GetString("GenerateNewLocalePreview_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No settings file found, generating new settings file from loaded settings....
         /// </summary>
         public static string GenerateNewSettingsFile_Message {
             get {
                 return ResourceManager.GetString("GenerateNewSettingsFile_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generating a preview of the updated locale(s).....
+        /// </summary>
+        public static string GenerateUpdatedLocalePreview_Message {
+            get {
+                return ResourceManager.GetString("GenerateUpdatedLocalePreview_Message", resourceCulture);
             }
         }
         
@@ -952,11 +1339,22 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GitHub personal access token used for direct submission to the Windows Package Manager repo. If no token is provided, tool will prompt for GitHub login credentials..
+        ///   Looks up a localized string similar to GitHub personal access token used for direct submission to the Windows Package Manager repo. If no token is provided, tool will prompt for GitHub login credentials.
+        ///
+        ///Warning: Using this argument may result in the token being logged. Consider an alternative approach https://aka.ms/winget-create-token..
         /// </summary>
         public static string GitHubToken_HelpText {
             get {
                 return ResourceManager.GetString("GitHubToken_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning: Using the --token argument may result in the token being logged. Consider an alternative approach https://aka.ms/winget-create-token..
+        /// </summary>
+        public static string GitHubTokenWarning_Message {
+            get {
+                return ResourceManager.GetString("GitHubTokenWarning_Message", resourceCulture);
             }
         }
         
@@ -966,6 +1364,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string Heading {
             get {
                 return ResourceManager.GetString("Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Homepage.
+        /// </summary>
+        public static string Homepage_Heading {
+            get {
+                return ResourceManager.GetString("Homepage_Heading", resourceCulture);
             }
         }
         
@@ -1042,6 +1449,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Displays general info of the tool.
+        /// </summary>
+        public static string InfoCommand_HelpText {
+            get {
+                return ResourceManager.GetString("InfoCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Initiating GitHub login....
         /// </summary>
         public static string InitiatingGitHubLogin_Message {
@@ -1092,6 +1508,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string InstallerBinaryMismatch_Message {
             get {
                 return ResourceManager.GetString("InstallerBinaryMismatch_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installer cache.
+        /// </summary>
+        public static string InstallerCache_Heading {
+            get {
+                return ResourceManager.GetString("InstallerCache_Heading", resourceCulture);
             }
         }
         
@@ -1258,6 +1683,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Single installer with multiple display versions detected. Winget-Create will only update the first DisplayVersion for a given installer..
+        /// </summary>
+        public static string InstallerWithMultipleDisplayVersions_Warning {
+            get {
+                return ResourceManager.GetString("InstallerWithMultipleDisplayVersions_Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The installer location redirection path.
         /// </summary>
         public static string InstallLocation_KeywordDescription {
@@ -1308,6 +1742,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string InvalidGitHubToken_Message {
             get {
                 return ResourceManager.GetString("InvalidGitHubToken_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid locale. Enter a valid language tag..
+        /// </summary>
+        public static string InvalidLocale_ErrorMessage {
+            get {
+                return ResourceManager.GetString("InvalidLocale_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The provided manifest format is invalid..
+        /// </summary>
+        public static string InvalidManifestFormat_ErrorMessage {
+            get {
+                return ResourceManager.GetString("InvalidManifestFormat_ErrorMessage", resourceCulture);
             }
         }
         
@@ -1375,11 +1827,29 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to License Agreement.
+        /// </summary>
+        public static string LicenseAgreement_Heading {
+            get {
+                return ResourceManager.GetString("LicenseAgreement_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The license page.
         /// </summary>
         public static string LicenseUrl_KeywordDescription {
             get {
                 return ResourceManager.GetString("LicenseUrl_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Links.
+        /// </summary>
+        public static string Links_Heading {
+            get {
+                return ResourceManager.GetString("Links_Heading", resourceCulture);
             }
         }
         
@@ -1407,6 +1877,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string LoadSettingsFromDefault_Message {
             get {
                 return ResourceManager.GetString("LoadSettingsFromDefault_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locale manifest matching with input locale &quot;{0}&quot; already exists. Use the update-locale command to update an existing locale manifest..
+        /// </summary>
+        public static string LocaleAlreadyExists_ErrorMessage {
+            get {
+                return ResourceManager.GetString("LocaleAlreadyExists_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manifest for input locale &quot;{0}&quot; does not exist. Use the new-locale command to generate a new locale manifest..
+        /// </summary>
+        public static string LocaleDoesNotExist_Message {
+            get {
+                return ResourceManager.GetString("LocaleDoesNotExist_Message", resourceCulture);
             }
         }
         
@@ -1447,11 +1935,29 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Logs.
+        /// </summary>
+        public static string Logs_Heading {
+            get {
+                return ResourceManager.GetString("Logs_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to For information about the restrictions for each field, visit {0}.
         /// </summary>
         public static string ManifestDocumentation_HelpText {
             get {
                 return ResourceManager.GetString("ManifestDocumentation_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Output format of the manifest. Default is &quot;yaml&quot;..
+        /// </summary>
+        public static string ManifestFormat_HelpText {
+            get {
+                return ResourceManager.GetString("ManifestFormat_HelpText", resourceCulture);
             }
         }
         
@@ -1501,6 +2007,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Information required for Microsoft Entra Id authentication.
+        /// </summary>
+        public static string MicrosoftEntraIdAuthenticationInfo_KeywordDescription {
+            get {
+                return ResourceManager.GetString("MicrosoftEntraIdAuthenticationInfo_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The scope value for Microsoft Entra Id authentication.
+        /// </summary>
+        public static string MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription {
+            get {
+                return ResourceManager.GetString("MicrosoftEntraIdAuthenticationInfo_Scope_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The installer minimum operating system version.
         /// </summary>
         public static string MinimumOSVersion_KeywordDescription {
@@ -1527,6 +2051,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Found mixed font and non-font installer types in the manifest. This is not a supported configuration and the manifest should be edited to contain only font or non-font installers before submission..
+        /// </summary>
+        public static string MixedInstallerRootTypes_ErrorMessage {
+            get {
+                return ResourceManager.GetString("MixedInstallerRootTypes_ErrorMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Would you like to modify the optional default locale fields?.
         /// </summary>
@@ -1699,16 +2232,7 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Press ENTER to submit the value for each question including accepting the (default) value..
-        /// </summary>
-        public static string NewCommand_Description {
-            get {
-                return ResourceManager.GetString("NewCommand_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This tool will walk you through a series of questions to help you create your package manifest..
+        ///   Looks up a localized string similar to This command will walk you through a series of questions to help you create your package manifest..
         /// </summary>
         public static string NewCommand_Header {
             get {
@@ -1722,6 +2246,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string NewCommand_HelpText {
             get {
                 return ResourceManager.GetString("NewCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Press ENTER to submit the value for each question including accepting the (default) value..
+        /// </summary>
+        public static string NewCommand_PrePrompt_Header {
+            get {
+                return ResourceManager.GetString("NewCommand_PrePrompt_Header", resourceCulture);
             }
         }
         
@@ -1740,6 +2273,51 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string NewInstallerUrlMustMatchExisting_Message {
             get {
                 return ResourceManager.GetString("NewInstallerUrlMustMatchExisting_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This command will walk you through a series of questions to help generate a new locale manifest..
+        /// </summary>
+        public static string NewLocaleCommand_Header {
+            get {
+                return ResourceManager.GetString("NewLocaleCommand_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Launches a series of questions to help generate a new locale manifest.
+        /// </summary>
+        public static string NewLocaleCommand_HelpText {
+            get {
+                return ResourceManager.GetString("NewLocaleCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The package locale to create a new manifest for. If not provided, the tool will prompt for this value..
+        /// </summary>
+        public static string NewLocaleCommand_Locale_HelpText {
+            get {
+                return ResourceManager.GetString("NewLocaleCommand_Locale_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Press ENTER to submit the value for each question including accepting the (reference) value from reference locale manifest..
+        /// </summary>
+        public static string NewLocaleCommand_PrePrompt_Header {
+            get {
+                return ResourceManager.GetString("NewLocaleCommand_PrePrompt_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The version of the package to add a new locale for..
+        /// </summary>
+        public static string NewLocaleCommand_Version_HelpText {
+            get {
+                return ResourceManager.GetString("NewLocaleCommand_Version_HelpText", resourceCulture);
             }
         }
         
@@ -1767,6 +2345,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string None_MenuItem {
             get {
                 return ResourceManager.GetString("None_MenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boolean value that controls whether the pull request should not be open in the browser on submission. Default is false..
+        /// </summary>
+        public static string NoOpenPRInBrowser_HelpText {
+            get {
+                return ResourceManager.GetString("NoOpenPRInBrowser_HelpText", resourceCulture);
             }
         }
         
@@ -1807,6 +2394,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Operating System: {0}.
+        /// </summary>
+        public static string OperatingSystem_Info {
+            get {
+                return ResourceManager.GetString("OperatingSystem_Info", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This is an older version of Winget-Create and may be missing some critical features..
         /// </summary>
         public static string OutdatedVersionNotice_Message {
@@ -1816,20 +2412,11 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Output directory where the newly created manifests will be saved locally.
+        ///   Looks up a localized string similar to The output directory to store the generated manifests locally..
         /// </summary>
         public static string OutputDirectory_HelpText {
             get {
                 return ResourceManager.GetString("OutputDirectory_HelpText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Too many overrides specified for the following installer URL: {0}.
-        /// </summary>
-        public static string OverrideLimitExceeded_Error {
-            get {
-                return ResourceManager.GetString("OverrideLimitExceeded_Error", resourceCulture);
             }
         }
         
@@ -1897,7 +2484,7 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The package meta-data locale.
+        ///   Looks up a localized string similar to The package meta-data locale |e.g. en-US|.
         /// </summary>
         public static string PackageLocale_KeywordDescription {
             get {
@@ -1942,6 +2529,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Path.
+        /// </summary>
+        public static string Path_Heading {
+            get {
+                return ResourceManager.GetString("Path_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Path to a manifest file or directory containing the manifests that you want to submit to the Windows Package Manager repo.
         /// </summary>
         public static string Path_HelpText {
@@ -1965,6 +2561,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string Platform_KeywordDescription {
             get {
                 return ResourceManager.GetString("Platform_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GitHub URL detected. The CLI has automatically filled some manifest fields..
+        /// </summary>
+        public static string PopulatedGitHubMetadata_Message {
+            get {
+                return ResourceManager.GetString("PopulatedGitHubMetadata_Message", resourceCulture);
             }
         }
         
@@ -1996,7 +2601,16 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Privacy statement: https://aka.ms/privacy.
+        ///   Looks up a localized string similar to Privacy Statement.
+        /// </summary>
+        public static string PrivacyStatement_Heading {
+            get {
+                return ResourceManager.GetString("PrivacyStatement_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Privacy statement: {0}.
         /// </summary>
         public static string PrivacyStatement_HelpText {
             get {
@@ -2086,11 +2700,29 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GitHub api rate limit exceeded. To extend your rate limit, provide your GitHub token with the &apos;-t&apos; flag or store one using the &apos;token --store&apos; command..
+        ///   Looks up a localized string similar to GitHub API rate limit exceeded. To extend your rate limit, provide your GitHub token with the &apos;-t&apos; flag or store one using the &apos;token --store&apos; command..
         /// </summary>
         public static string RateLimitExceeded_Message {
             get {
                 return ResourceManager.GetString("RateLimitExceeded_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Existing locale manifest to be used as reference for default values. If not provided, the default locale manifest will be used..
+        /// </summary>
+        public static string ReferenceLocale_HelpText {
+            get {
+                return ResourceManager.GetString("ReferenceLocale_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reference locale does not exist in the manifest..
+        /// </summary>
+        public static string ReferenceLocaleNotFound_Error {
+            get {
+                return ResourceManager.GetString("ReferenceLocaleNotFound_Error", resourceCulture);
             }
         }
         
@@ -2109,6 +2741,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string RelativeFilePath_KeywordDescription {
             get {
                 return ResourceManager.GetString("RelativeFilePath_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date to be used when updating the release date field. Expected format is &quot;YYYY-MM-DD&quot;..
+        /// </summary>
+        public static string ReleaseDate_HelpText {
+            get {
+                return ResourceManager.GetString("ReleaseDate_HelpText", resourceCulture);
             }
         }
         
@@ -2140,6 +2781,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to URL to be used when updating the release notes url field..
+        /// </summary>
+        public static string ReleaseNotesUrl_HelpText {
+            get {
+                return ResourceManager.GetString("ReleaseNotesUrl_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The package release notes url.
         /// </summary>
         public static string ReleaseNotesUrl_KeywordDescription {
@@ -2167,6 +2817,33 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The value passed to the installer, ModifyPath ARP command, or uninstaller ARP command for a repair.
+        /// </summary>
+        public static string Repair_KeywordDescription {
+            get {
+                return ResourceManager.GetString("Repair_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The repair method.
+        /// </summary>
+        public static string RepairBehavior_KeywordDescription {
+            get {
+                return ResourceManager.GetString("RepairBehavior_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace operation cannot be performed. Package identifier &apos;{0}&apos; does not exist in the Windows Package Manager repo..
+        /// </summary>
+        public static string ReplacePackageIdDoesNotExist_Error {
+            get {
+                return ResourceManager.GetString("ReplacePackageIdDoesNotExist_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Boolean value for replacing an existing manifest from the Windows Package Manager repo. Optionally provide a version or else the latest version will be replaced. Default is false..
         /// </summary>
         public static string ReplacePrevious_HelpText {
@@ -2181,6 +2858,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string ReplaceVersion_HelpText {
             get {
                 return ResourceManager.GetString("ReplaceVersion_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The replace version cannot be equal to the submit version..
+        /// </summary>
+        public static string ReplaceVersionEqualsSubmitVersion_ErrorMessage {
+            get {
+                return ResourceManager.GetString("ReplaceVersionEqualsSubmitVersion_ErrorMessage", resourceCulture);
             }
         }
         
@@ -2217,6 +2903,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string ResolveMatchingConflicts_Message {
             get {
                 return ResourceManager.GetString("ResolveMatchingConflicts_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The resource to use for Microsoft Entra Id authentication.
+        /// </summary>
+        public static string Resource_KeywordDescription {
+            get {
+                return ResourceManager.GetString("Resource_KeywordDescription", resourceCulture);
             }
         }
         
@@ -2293,6 +2988,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select an existing locale.
+        /// </summary>
+        public static string SelectExistingLocale_Message {
+            get {
+                return ResourceManager.GetString("SelectExistingLocale_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select the installer(s) from the zip archive:.
         /// </summary>
         public static string SelectInstallersFromZip_Message {
@@ -2343,6 +3047,195 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string SelectRelativeFilePath_Message {
             get {
                 return ResourceManager.GetString("SelectRelativeFilePath_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Option &apos;{0}&apos; is defined with a bad format..
+        /// </summary>
+        public static string SentenceBadFormatConversionErrorOption {
+            get {
+                return ResourceManager.GetString("SentenceBadFormatConversionErrorOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A value not bound to option name is defined with a bad format..
+        /// </summary>
+        public static string SentenceBadFormatConversionErrorValue {
+            get {
+                return ResourceManager.GetString("SentenceBadFormatConversionErrorValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token &apos;{0}&apos; is not recognized..
+        /// </summary>
+        public static string SentenceBadFormatTokenError {
+            get {
+                return ResourceManager.GetString("SentenceBadFormatTokenError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verb &apos;{0}&apos; is not recognized..
+        /// </summary>
+        public static string SentenceBadVerbSelectedError {
+            get {
+                return ResourceManager.GetString("SentenceBadVerbSelectedError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ERROR(S):.
+        /// </summary>
+        public static string SentenceErrorsHeadingText {
+            get {
+                return ResourceManager.GetString("SentenceErrorsHeadingText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Display this help screen..
+        /// </summary>
+        public static string SentenceHelpCommandTextOption {
+            get {
+                return ResourceManager.GetString("SentenceHelpCommandTextOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Display more information on a specific command..
+        /// </summary>
+        public static string SentenceHelpCommandTextVerb {
+            get {
+                return ResourceManager.GetString("SentenceHelpCommandTextVerb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required option &apos;{0}&apos; is missing..
+        /// </summary>
+        public static string SentenceMissingRequiredOptionError {
+            get {
+                return ResourceManager.GetString("SentenceMissingRequiredOptionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A required value not bound to option name is missing..
+        /// </summary>
+        public static string SentenceMissingRequiredValueError {
+            get {
+                return ResourceManager.GetString("SentenceMissingRequiredValueError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Option &apos;{0}&apos; has no value..
+        /// </summary>
+        public static string SentenceMissingValueOptionError {
+            get {
+                return ResourceManager.GetString("SentenceMissingValueOptionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Options: {0} are not compatible with {1}..
+        /// </summary>
+        public static string SentenceMutuallyExclusiveSetErrors {
+            get {
+                return ResourceManager.GetString("SentenceMutuallyExclusiveSetErrors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No verb selected..
+        /// </summary>
+        public static string SentenceNoVerbSelectedError {
+            get {
+                return ResourceManager.GetString("SentenceNoVerbSelectedError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group.
+        /// </summary>
+        public static string SentenceOptionGroupWord {
+            get {
+                return ResourceManager.GetString("SentenceOptionGroupWord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Option &apos;{0}&apos; is defined multiple times..
+        /// </summary>
+        public static string SentenceRepeatedOptionError {
+            get {
+                return ResourceManager.GetString("SentenceRepeatedOptionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required..
+        /// </summary>
+        public static string SentenceRequiredWord {
+            get {
+                return ResourceManager.GetString("SentenceRequiredWord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A sequence option &apos;{0}&apos; is defined with fewer or more items than required..
+        /// </summary>
+        public static string SentenceSequenceOutOfRangeErrorOption {
+            get {
+                return ResourceManager.GetString("SentenceSequenceOutOfRangeErrorOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A sequence value not bound to option name is defined with fewer items than required..
+        /// </summary>
+        public static string SentenceSequenceOutOfRangeErrorValue {
+            get {
+                return ResourceManager.GetString("SentenceSequenceOutOfRangeErrorValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error setting value to option &apos;{0}&apos;: {1}.
+        /// </summary>
+        public static string SentenceSetValueExceptionError {
+            get {
+                return ResourceManager.GetString("SentenceSetValueExceptionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Option &apos;{0}&apos; is unknown..
+        /// </summary>
+        public static string SentenceUnknownOptionError {
+            get {
+                return ResourceManager.GetString("SentenceUnknownOptionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to USAGE:.
+        /// </summary>
+        public static string SentenceUsageHeadingText {
+            get {
+                return ResourceManager.GetString("SentenceUsageHeadingText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Display version information..
+        /// </summary>
+        public static string SentenceVersionCommandText {
+            get {
+                return ResourceManager.GetString("SentenceVersionCommandText", resourceCulture);
             }
         }
         
@@ -2446,6 +3339,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Skipping manifest validation. The CLI can only validate YAML format. Validate output manually before submission..
+        /// </summary>
+        public static string SkippingManifestValidation_Message {
+            get {
+                return ResourceManager.GetString("SkippingManifestValidation_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Skipping pull request submission....
         /// </summary>
         public static string SkippingPullRequest_Message {
@@ -2482,6 +3384,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Submit arguments were provided. Did you forget to include the --submit, -s flag?.
+        /// </summary>
+        public static string SubmitFlagMissing_Warning {
+            get {
+                return ResourceManager.GetString("SubmitFlagMissing_Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Submitting pull request for manifest....
         /// </summary>
         public static string SubmittingPullRequest_Message {
@@ -2509,11 +3420,47 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Would you like to create the locale manifest instead?.
+        /// </summary>
+        public static string SwitchToNewLocaleFlow_Message {
+            get {
+                return ResourceManager.GetString("SwitchToNewLocaleFlow_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Would you like to update the locale manifest instead?.
+        /// </summary>
+        public static string SwitchToUpdateLocaleFlow_Message {
+            get {
+                return ResourceManager.GetString("SwitchToUpdateLocaleFlow_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The forked repository could not be synced with the upstream commits. Sync your fork manually and try again..
+        /// </summary>
+        public static string SyncForkFailed_Message {
+            get {
+                return ResourceManager.GetString("SyncForkFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to create a reference to the forked repository. This can be caused when the forked repository is behind by too many commits. Sync your fork and try again..
         /// </summary>
         public static string SyncForkWithUpstream_Message {
             get {
                 return ResourceManager.GetString("SyncForkWithUpstream_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System Architecture: {0}.
+        /// </summary>
+        public static string SystemArchitecture_Info {
+            get {
+                return ResourceManager.GetString("SystemArchitecture_Info", resourceCulture);
             }
         }
         
@@ -2563,6 +3510,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Third Party Notices.
+        /// </summary>
+        public static string ThirdPartyNotices_Heading {
+            get {
+                return ResourceManager.GetString("ThirdPartyNotices_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Modifies the GitHub auth token cache.
         /// </summary>
         public static string TokenCommand_HelpText {
@@ -2581,11 +3537,11 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to parse the specified override {0}..
+        ///   Looks up a localized string similar to Unable to parse the specified argument {0}..
         /// </summary>
-        public static string UnableToParseOverride_Error {
+        public static string UnableToParseArgument_Error {
             get {
-                return ResourceManager.GetString("UnableToParseOverride_Error", resourceCulture);
+                return ResourceManager.GetString("UnableToParseArgument_Error", resourceCulture);
             }
         }
         
@@ -2595,6 +3551,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string UnboundArguments_Message {
             get {
                 return ResourceManager.GetString("UnboundArguments_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base manifest contains DisplayVersion that has not been updated. Use --display-version CLI arg or provide the version in the installer URL..
+        /// </summary>
+        public static string UnchangedDisplayVersion_Warning {
+            get {
+                return ResourceManager.GetString("UnchangedDisplayVersion_Warning", resourceCulture);
             }
         }
         
@@ -2653,6 +3618,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Would you like to modify additional locale properties?.
+        /// </summary>
+        public static string UpdateAdditionalLocaleProperties_Message {
+            get {
+                return ResourceManager.GetString("UpdateAdditionalLocaleProperties_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Would you like to update another locale?.
+        /// </summary>
+        public static string UpdateAnotherLocale_Message {
+            get {
+                return ResourceManager.GetString("UpdateAnotherLocale_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The upgrade method.
         /// </summary>
         public static string UpdateBehavior_KeywordDescription {
@@ -2667,6 +3650,33 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string UpdateCommand_HelpText {
             get {
                 return ResourceManager.GetString("UpdateCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Launches a series of questions to help update an existing locale manifest.
+        /// </summary>
+        public static string UpdateLocaleCommand_HelpText {
+            get {
+                return ResourceManager.GetString("UpdateLocaleCommand_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The package locale to update the manifest for. If not provided, the tool will prompt you a list of existing locales to choose from..
+        /// </summary>
+        public static string UpdateLocaleCommand_Locale_HelpText {
+            get {
+                return ResourceManager.GetString("UpdateLocaleCommand_Locale_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The version of the package to update the locale for..
+        /// </summary>
+        public static string UpdateLocaleCommand_Version_HelpText {
+            get {
+                return ResourceManager.GetString("UpdateLocaleCommand_Version_HelpText", resourceCulture);
             }
         }
         
@@ -2730,6 +3740,24 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string UseOverrides_ErrorMessage {
             get {
                 return ResourceManager.GetString("UseOverrides_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User settings.
+        /// </summary>
+        public static string UserSettings_Heading {
+            get {
+                return ResourceManager.GetString("UserSettings_Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Using display version &apos;{0}&apos; for {1}.
+        /// </summary>
+        public static string UsingDisplayVersion_Message {
+            get {
+                return ResourceManager.GetString("UsingDisplayVersion_Message", resourceCulture);
             }
         }
         
@@ -2802,6 +3830,15 @@ namespace Microsoft.WingetCreateCLI.Properties {
         public static string WindowsLibraries_KeywordDescription {
             get {
                 return ResourceManager.GetString("WindowsLibraries_KeywordDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget-Create Directories.
+        /// </summary>
+        public static string WingetCreateDirectories_Heading {
+            get {
+                return ResourceManager.GetString("WingetCreateDirectories_Heading", resourceCulture);
             }
         }
         
